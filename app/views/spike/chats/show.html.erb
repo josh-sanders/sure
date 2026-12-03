@@ -1,0 +1,48 @@
+<%= turbo_stream_from @chat, data: { chat_stream: true } %>
+<div class="max-w-3xl mx-auto p-4 flex flex-col gap-4" id="spike_chat">
+  <h1 class="text-xl font-medium text-primary"><%= @chat.title %></h1>
+
+  <div id="messages" class="flex flex-col">
+    <% @chat.messages.where(role: %w[user assistant]).each do |message| %>
+      <%= render message.to_partial_path, message: message %>
+    <% end %>
+  </div>
+
+  <% RubyLLM::ActiveRecord::QueuedMessage.where(chat: @chat).order(:created_at).each do |queued| %>
+    <div id="<%= dom_id(queued) %>" class="bg-surface-inset/60 border border-dashed border-secondary px-3 py-2 rounded-lg max-w-[85%] w-fit ml-auto flex items-center gap-3">
+      <span class="text-secondary"><%= queued.content %></span>
+      <%= render DS::Button.new(variant: :ghost, size: :sm, icon: "x", text: "Withdraw",
+            href: spike_chat_queued_message_path(@chat, queued), method: :delete) %>
+    </div>
+    <p class="text-xs text-secondary ml-auto">Joins the reply that's running</p>
+  <% end %>
+
+  <% @chat.pending_questions.select(&:approval?).each do |question| %>
+    <div id="question_<%= question.id.parameterize %>" class="bg-container shadow-border-xs rounded-lg p-4 flex flex-col gap-3">
+      <p class="text-primary font-medium">Change your data with <code><%= question.tool_call.name %></code>?</p>
+      <dl class="text-sm text-secondary">
+        <% question.tool_call.arguments.each do |name, value| %>
+          <dt class="font-medium text-primary"><%= name.to_s.humanize %></dt>
+          <dd><%= value.is_a?(String) ? value : value.to_json %></dd>
+        <% end %>
+      </dl>
+      <div class="flex gap-2">
+        <%= render DS::Button.new(text: "Approve", href: spike_chat_answers_path(@chat, question_id: question.id), method: :post) %>
+        <%= render DS::Button.new(variant: :outline, text: "Deny", href: spike_chat_answers_path(@chat, question_id: question.id, decline: true), method: :post) %>
+      </div>
+    </div>
+  <% end %>
+
+  <% if @chat.running? %>
+    <div id="waiting" class="flex items-center gap-3">
+      <%= render "chats/ai_avatar" %>
+      <p class="text-sm text-secondary animate-pulse">Writing a reply…</p>
+      <%= render DS::Button.new(variant: :outline, size: :sm, icon: "square", text: "Stop",
+            href: spike_chat_response_path(@chat), method: :delete) %>
+    </div>
+  <% end %>
+
+  <% if @chat.reply_error.present? %>
+    <%= render DS::Alert.new(message: @chat.reply_error, variant: :error) %>
+  <% end %>
+</div>

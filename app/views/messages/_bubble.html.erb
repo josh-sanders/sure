@@ -1,0 +1,36 @@
+<%# Spike E: one partial by role, for the page and for RubyLLM's broadcasts. %>
+<div id="<%= dom_id(message) %>">
+  <% if message.role == "user" %>
+    <div class="bg-surface-inset px-3 py-2 rounded-lg max-w-[85%] w-fit ml-auto mb-6">
+      <div class="prose prose--ai-chat"><%= markdown(message.content) %></div>
+    </div>
+  <% elsif message.role == "assistant" %>
+    <% calls = message.ruby_llm_tool_calls.map(&:name) %>
+    <% if calls.any? %>
+      <p class="text-xs text-secondary mb-2 ml-11">Used <%= calls.to_sentence %></p>
+    <% end %>
+    <% if message.thinking_text.present? %>
+      <details class="group mb-2 ml-11">
+        <summary class="flex items-center gap-2 cursor-pointer">
+          <span class="text-secondary text-sm">Reasoning</span>
+          <%= icon("chevron-down", class: "group-open:rotate-180") %>
+        </summary>
+        <div class="prose prose--ai-chat text-secondary"><%= markdown(message.thinking_text) %></div>
+      </details>
+    <% end %>
+    <% if message.content.present? || calls.empty? %>
+      <% streaming = message.content.blank? && message.chat.running? %>
+      <div class="flex items-start gap-3 mb-6" data-controller="chat-message"
+           data-action="turbo:morph-element->chat-message#restore" <%= "data-streaming" if streaming %>>
+        <%= render "chats/ai_avatar" %>
+        <div class="prose prose--ai-chat">
+          <div id="<%= dom_id(message) %>_<%= streaming ? "stream" : "content" %>" data-chat-message-target="source"><%= message.content %></div>
+          <div data-chat-message-target="output"></div>
+          <% if message.respond_to?(:cancelled?) && message.cancelled? %>
+            <p class="text-xs text-secondary">Stopped</p>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+</div>

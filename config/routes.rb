@@ -337,6 +337,15 @@ Rails.application.routes.draw do
     end
   end
 
+  # Spike E only (throwaway): PR 6's chat page on RubyLLM's persisted chat.
+  namespace :spike do
+    resources :chats, only: :show do
+      resource :response, only: :destroy, module: :chats
+      resources :answers, only: :create, module: :chats
+      resources :queued_messages, only: :destroy, module: :chats
+    end
+  end
+
   # AI chats
   resource :chat_reservation, only: :create
 
