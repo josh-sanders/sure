@@ -472,29 +472,41 @@ class ActiveStorageAuthorizationTest < ActionDispatch::IntegrationTest
   end
 
   test "every attachment is either access-checked or intentionally public" do
-    # Logos and avatars are not sensitive. Archived exports have no owning family;
-    # ArchivedExportsController releases them by download token.
-    public_attachments = %w[User#profile_image ArchivedExport#export_file Account#logo Merchant#logo]
+    assert_empty unchecked_attachment_owners.uniq, "Add new attachment owners to PROTECTED_RECORD_TYPES or mark them public here"
+  end
 
-    Rails.application.eager_load!
-    unchecked = ActiveRecord::Base.descendants.reject(&:abstract_class?).flat_map do |model|
-      # Only the app's own models; framework records (Active Storage, Action Text, ...) are not served here.
-      next [] unless Object.const_source_location(model.name)&.first.to_s.start_with?(Rails.root.join("app").to_s)
+  test "an unnamed model does not break the attachment owner check" do
+    unnamed_model = Class.new(ApplicationRecord)
 
-      model.reflect_on_all_attachments.filter_map do |reflection|
-        record_type = model.base_class.name
-        next if record_type.in?(ActiveStorageAttachmentAuthorization::PROTECTED_RECORD_TYPES)
-        next if reflection.name == :logo && record_type.end_with?("Item")
-
-        attachment = "#{record_type}##{reflection.name}"
-        attachment unless attachment.in?(public_attachments)
-      end
-    end
-
-    assert_empty unchecked.uniq, "Add new attachment owners to PROTECTED_RECORD_TYPES or mark them public here"
+    assert_includes ActiveRecord::Base.descendants, unnamed_model
+    assert_empty unchecked_attachment_owners
   end
 
   private
+
+    def unchecked_attachment_owners
+      # Logos and avatars are not sensitive. Archived exports have no owning family;
+      # ArchivedExportsController releases them by download token.
+      public_attachments = %w[User#profile_image ArchivedExport#export_file Account#logo Merchant#logo]
+
+      Rails.application.eager_load!
+      ActiveRecord::Base.descendants.reject(&:abstract_class?).flat_map do |model|
+        # Tests leave anonymous model classes in descendants until GC collects them.
+        # They have no name, so there is no source under app/ to check.
+        next [] unless model.name
+        # Only the app's own models; framework records (Active Storage, Action Text, ...) are not served here.
+        next [] unless Object.const_source_location(model.name)&.first.to_s.start_with?(Rails.root.join("app").to_s)
+
+        model.reflect_on_all_attachments.filter_map do |reflection|
+          record_type = model.base_class.name
+          next if record_type.in?(ActiveStorageAttachmentAuthorization::PROTECTED_RECORD_TYPES)
+          next if reflection.name == :logo && record_type.end_with?("Item")
+
+          attachment = "#{record_type}##{reflection.name}"
+          attachment unless attachment.in?(public_attachments)
+        end
+      end
+    end
 
     def attach_family_export(family)
       export = family.family_exports.create!(status: :completed)
