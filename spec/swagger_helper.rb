@@ -162,13 +162,15 @@ RSpec.configure do |config|
           },
           AccountStatement: {
             type: :object,
-            required: %w[id filename content_type byte_size content_sha256 review_status created_at updated_at],
+            required: %w[id filename content_type byte_size content_sha256 storage file_status review_status created_at updated_at],
             properties: {
               id: { type: :string, format: :uuid },
               filename: { type: :string },
               content_type: { type: :string },
               byte_size: { type: :integer, minimum: 1 },
               content_sha256: { type: :string, description: 'SHA-256 of the file (lowercase hex); the vault stores each file once per family' },
+              storage: { type: :string, enum: %w[sure paperless], description: "Where the file is: in Sure, or in the family's Paperless-ngx server" },
+              file_status: { type: :string, enum: %w[available missing unavailable], description: 'As last seen. missing: Paperless no longer has the document, or no longer shows it to Sure. unavailable: Paperless could not be reached' },
               review_status: { type: :string, enum: %w[unmatched linked rejected] },
               period_start_on: { type: :string, format: :date, nullable: true },
               period_end_on: { type: :string, format: :date, nullable: true },

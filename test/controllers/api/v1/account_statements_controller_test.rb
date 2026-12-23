@@ -1,8 +1,11 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require Rails.root.join("test/support/paperless_test_helper").to_s
 
 class Api::V1::AccountStatementsControllerTest < ActionDispatch::IntegrationTest
+  include PaperlessTestHelper
+
   setup do
     @admin = users(:family_admin)
     @member = users(:family_member)
@@ -312,6 +315,20 @@ class Api::V1::AccountStatementsControllerTest < ActionDispatch::IntegrationTest
 
     get api_v1_account_statement_url(SecureRandom.uuid), headers: api_headers(@api_key)
     assert_response :not_found
+  end
+
+  test "says where each file is, without asking Paperless" do
+    AccountStatement.create_from_upload!(family: @family, account: @account, file: statement_upload)
+    connect_paperless(@family)
+    stub_paperless_document(7)
+    AccountStatement.create_from_paperless!(family: @family, account: @account, document_id: 7, uploader: @admin).paperless_link.missing!
+    WebMock.reset_executed_requests!
+
+    get api_v1_account_statements_url, headers: api_headers(@api_key)
+
+    places = JSON.parse(response.body)["data"].map { _1.values_at("storage", "file_status") }
+    assert_equal [ %w[paperless missing], %w[sure available] ], places.sort
+    assert_not_requested :any, /paperless/
   end
 
   private
