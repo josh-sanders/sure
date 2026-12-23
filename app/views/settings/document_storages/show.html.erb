@@ -1,0 +1,32 @@
+<%= content_for :page_title, t(".title") %>
+
+<%= settings_section title: t(".paperless"), subtitle: t(".description") do %>
+  <% if @connection.persisted? %>
+    <%= render "settings/document_storages/status", connection: @connection %>
+  <% end %>
+
+  <% if @connection.errors.any? %>
+    <%= render DS::Alert.new(message: @connection.errors.full_messages.to_sentence, variant: :error, live: :alert) %>
+  <% end %>
+
+  <%= styled_form_with model: @connection, url: settings_document_storage_path, method: :patch, class: "space-y-3" do |form| %>
+    <%= form.url_field :url, label: t(".url_label"), placeholder: "https://paperless.example.com", required: true %>
+    <%= form.password_field :token,
+                            label: t(".token_label"),
+                            value: nil,
+                            autocomplete: "off",
+                            required: !@connection.connected?,
+                            placeholder: (t(".token_saved") if @connection.token_in_database.present?) %>
+    <p class="text-xs text-secondary"><%= t(".token_hint") %></p>
+    <%= form.submit @connection.token_in_database.present? ? t(".save") : t(".connect") %>
+  <% end %>
+<% end %>
+
+<%= settings_section title: t(".how_it_works") do %>
+  <ul class="list-disc space-y-2 pl-5 text-sm text-secondary">
+    <li><%= t(".how_access") %></li>
+    <li><%= t(".how_owner") %></li>
+    <li><%= t(".how_assistant") %></li>
+    <li><%= t(".how_version", version: Provider::Paperless::API_VERSION) %></li>
+  </ul>
+<% end %>

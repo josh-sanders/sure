@@ -450,6 +450,9 @@ Rails.application.routes.draw do
       patch :apply_best
     end
     resource :llm_usage, only: :show
+    resource :document_storage, only: %i[show update destroy] do
+      post :test
+    end
     resource :guides, only: :show
     get "bank_sync", to: redirect("/settings/providers", status: 301)
     resource :providers, only: %i[show update] do

@@ -21,7 +21,8 @@ nav_sections = [
       { label: t(".merchants_label"), path: family_merchants_path, icon: "store" },
       { label: t(".recurring_transactions_label"), path: recurring_transactions_path, icon: "repeat" },
       { label: t(".auto_matches_label"), path: auto_matches_path, icon: "link-2" },
-      { label: t(".statement_vault_label"), path: account_statements_path, icon: "archive", if: Current.user&.admin? }
+      { label: t(".statement_vault_label"), path: account_statements_path, icon: "archive", if: Current.user&.admin? },
+      { label: t(".document_storage_label"), path: settings_document_storage_path, icon: "hard-drive", if: Current.user&.admin? }
     ]
   },
   (
