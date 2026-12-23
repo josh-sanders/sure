@@ -146,13 +146,7 @@
           variant: "destructive",
           href: reset_user_path(@user),
           method: :delete,
-          confirm: CustomConfirm.new(
-            title: t(".confirm_reset.title"),
-            body: t(".confirm_reset.body"),
-            btn_text: t(".reset_account"),
-            destructive: true,
-            high_severity: true
-          )
+          confirm: family_deletion_confirm(title: t(".confirm_reset.title"), body: t(".confirm_reset.body"), btn_text: t(".reset_account"))
         ) %>
       </div>
 
@@ -167,13 +161,7 @@
           variant: "destructive",
           href: reset_with_sample_data_user_path(@user),
           method: :delete,
-          confirm: CustomConfirm.new(
-            title: t(".confirm_reset_with_sample_data.title"),
-            body: t(".confirm_reset_with_sample_data.body"),
-            btn_text: t(".reset_account_with_sample_data"),
-            destructive: true,
-            high_severity: true
-          )
+          confirm: family_deletion_confirm(title: t(".confirm_reset_with_sample_data.title"), body: t(".confirm_reset_with_sample_data.body"), btn_text: t(".reset_account_with_sample_data"))
         ) %>
       </div>
     <% end %>
@@ -188,7 +176,7 @@
         variant: "destructive",
         href: user_path(@user),
         method: :delete,
-        confirm: CustomConfirm.for_noun_deletion("your account", high_severity: true)
+        confirm: account_deletion_confirm
       ) %>
     </div>
   </div>

@@ -29,4 +29,6 @@
       <li><%= t(".how_version", version: Provider::Paperless::API_VERSION) %></li>
     </ul>
   <% end %>
+
+  <%= render "paperless_connections/options", connection: connection if connection.token_in_database.present? %>
 </div>

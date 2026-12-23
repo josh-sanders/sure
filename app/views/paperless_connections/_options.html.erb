@@ -1,0 +1,18 @@
+<%# locals: (connection:) %>
+<%= settings_section title: t(".title"), subtitle: t(".description") do %>
+  <%= form_with model: connection, url: options_paperless_connection_path, method: :patch, class: "divide-y divide-subdued", data: { controller: "auto-submit-form" } do %>
+    <% %i[save_new_statements reuse_identical_files delete_documents delete_with_family].each do |option| %>
+      <%= render DS::SettingRow.new(label: t(".#{option}"), hint: t(".#{option}_hint"), class: "py-4") do |row| %>
+        <%= render DS::Toggle.new(
+          id: "paperless_connection_#{option}",
+          name: "paperless_connection[#{option}]",
+          checked: connection.public_send(option),
+          disabled: option == :delete_with_family && !connection.delete_documents?,
+          data: { auto_submit_form_target: "auto" },
+          "aria-labelledby": row.label_id,
+          "aria-describedby": row.hint_id
+        ) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

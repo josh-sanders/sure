@@ -130,6 +130,37 @@ class PaperlessDocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_not_requested :any, /paperless/
   end
 
+  test "deleting a statement says when its document goes too, and why it was kept" do
+    connect_paperless(@family).update!(delete_documents: true)
+    statement = add(1)
+    get account_statement_url(statement)
+    assert_includes response.body, I18n.t("account_statements.show.delete_with_document_body")
+
+    delete_it = stub_request(:delete, "#{PAPERLESS_URL}/api/documents/1/").to_return(status: 403)
+    delete account_statement_url(statement)
+    assert_match(/was kept/, flash[:alert])
+    assert AccountStatement.exists?(statement.id)
+
+    statement.paperless_link.update!(status: "pending")
+    delete account_statement_url(statement)
+    assert_equal I18n.t("account_statements.destroy.still_uploading"), flash[:alert]
+    assert_requested delete_it, times: 1
+  end
+
+  test "a failed upload shows why, and can be tried again" do
+    connect_paperless(@family).update!(save_new_statements: true)
+    post account_statements_url, params: { account_statement: { files: [ uploaded_file(filename: "a.csv", content_type: "text/csv", content: "a,b\n1,2\n") ] } }
+    statement = @family.account_statements.ordered.first
+    get account_statement_url(statement)
+    assert_includes response.body, I18n.t("account_statements.file_status.uploading")
+
+    statement.paperless_link.fail!("rejected")
+    get account_statement_url(statement)
+    assert_includes response.body, ERB::Util.h(I18n.t("paperless.errors.rejected"))
+    assert_enqueued_with(job: PaperlessUploadJob) { post retry_upload_account_statement_url(statement) }
+    assert statement.paperless_link.reload.pending?
+  end
+
   private
     def add(id, account: nil, stub: true)
       stub_paperless_document(id) if stub

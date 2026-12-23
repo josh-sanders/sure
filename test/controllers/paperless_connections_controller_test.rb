@@ -79,7 +79,50 @@ class PaperlessConnectionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "turns saving and deleting on only with the permissions they need" do
+    connection = connect_paperless(@family)
+    stub_permissions("view_document", "add_document")
+
+    patch options_paperless_connection_url, params: { paperless_connection: { save_new_statements: "1" } }
+    assert_includes response.body, "View tasks"
+    assert_not_includes response.body, "Add documents"
+    assert_not connection.reload.save_new_statements?
+
+    stub_permissions("add_document", "view_paperlesstask", "delete_document")
+    patch options_paperless_connection_url,
+      params: { paperless_connection: { save_new_statements: "1", delete_documents: "1", delete_with_family: "1" } }
+    assert connection.reload.then { _1.save_new_statements? && _1.delete_documents? && _1.delete_with_family? }
+
+    get settings_profile_url
+    assert_response :success
+    patch options_paperless_connection_url, params: { paperless_connection: { delete_documents: "0", delete_with_family: "1" } }
+    assert_not connection.reload.delete_with_family?
+  end
+
+  test "names the permission that reading permissions needs" do
+    connect_paperless(@family)
+    stub_request(:get, "#{PAPERLESS_URL}/api/ui_settings/").to_return(status: 403)
+
+    patch options_paperless_connection_url, params: { paperless_connection: { delete_documents: "1" } }
+    assert_includes response.body, "View UI settings"
+  end
+
+  test "turning options off needs no answer from Paperless, and members can't change them" do
+    connection = connect_paperless(@family)
+    connection.update!(delete_documents: true)
+    patch options_paperless_connection_url, params: { paperless_connection: { delete_documents: "0" } }
+    assert_not connection.reload.delete_documents?
+
+    sign_in users(:family_member)
+    patch options_paperless_connection_url, params: { paperless_connection: { reuse_identical_files: "0" } }
+    assert connection.reload.reuse_identical_files?
+  end
+
   private
+    def stub_permissions(*permissions)
+      stub_request(:get, "#{PAPERLESS_URL}/api/ui_settings/").to_return(paperless_json(user: {}, permissions:))
+    end
+
     def stub_check
       stub_request(:get, "#{PAPERLESS_URL}/api/documents/").with(query: hash_including({})).to_return(paperless_json(count: 3, results: []))
       stub_request(:get, "#{PAPERLESS_URL}/api/ui_settings/").to_return(paperless_json(user: { is_superuser: false }))

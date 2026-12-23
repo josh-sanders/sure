@@ -3,6 +3,21 @@ en:
   paperless_connections:
     destroy:
       success: Paperless disconnected.
+    documents_deleted:
+      one: This also moves 1 Paperless document to Paperless's trash.
+      other: This also moves %{count} Paperless documents to Paperless's trash.
+    options:
+      delete_documents: Delete from Paperless too
+      delete_documents_hint: Deleting a statement in Sure moves its document to the trash in Paperless. Off, the document stays.
+      delete_with_family: Include resets and account deletion
+      delete_with_family_hint: Resetting or deleting your household's data in Sure also moves every linked document to the trash in Paperless.
+      description: What Sure may add to Paperless or delete there. With everything off, Sure only reads.
+      reuse_identical_files: Reuse identical files
+      reuse_identical_files_hint: Before uploading, Sure looks for the same file in Paperless and links it instead of adding a copy.
+      save_new_statements: Save new statements to Paperless
+      save_new_statements_hint: Files uploaded to Sure move to Paperless. Sure removes its own copy once Paperless has filed exactly the same file.
+      success: Settings saved.
+      title: Adding and deleting
     paperless_connection:
       connect: Connect
       description: Keep statements in your own Paperless-ngx server instead of storing them again in Sure. Sure keeps the account, period, balances and reconciliation. Receipts and other uploads stay in Sure's own file storage.

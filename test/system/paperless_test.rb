@@ -37,6 +37,32 @@ class PaperlessTest < ApplicationSystemTestCase
     screenshots "statement"
   end
 
+  test "turns on saving, uploads a statement and shows why Paperless didn't take it" do
+    connect_paperless(users(:family_admin).family)
+    stub_request(:get, "#{PAPERLESS_URL}/api/ui_settings/")
+      .to_return(paperless_json(user: { is_superuser: false }, permissions: %w[add_document view_paperlesstask delete_document]))
+
+    visit account_statements_path
+    find("label[for=paperless_connection_save_new_statements]").click
+    assert_text I18n.t("paperless_connections.options.success")
+    find("label[for=paperless_connection_delete_documents]").click
+    assert_selector "#paperless_connection_delete_with_family:not([disabled])", visible: :all
+    screenshots "options", at: "#paperless_connection"
+
+    file = uploaded_file(filename: "a.csv", content_type: "text/csv", content: "a,b\n1,2\n")
+    user = User.find(users(:family_admin).id)
+    statement = AccountStatement.create_from_upload!(family: user.family, account: nil, file:, uploader: user)
+    visit account_statement_path(statement)
+    assert_text I18n.t("account_statements.file_status.uploading")
+
+    statement.paperless_link.fail!("rejected")
+    visit account_statement_path(statement)
+    assert_text I18n.t("paperless.errors.rejected")
+    screenshots "upload-failed"
+    click_on I18n.t("account_statements.show.retry_upload")
+    assert_text I18n.t("account_statements.retry_upload.success")
+  end
+
   private
     # PAPERLESS_SCREENSHOTS=dir keeps desktop and phone pictures for a review.
     def screenshots(name, at: nil)

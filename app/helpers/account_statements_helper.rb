@@ -89,6 +89,18 @@ module AccountStatementsHelper
     end
   end
 
+  def account_statement_deletion_confirm(statement)
+    return CustomConfirm.for_noun_deletion("statement") unless account_statement_document_deleted?(statement)
+
+    CustomConfirm.new(destructive: true, title: t("account_statements.show.delete_with_document_title"),
+                      body: t("account_statements.show.delete_with_document_body"), btn_text: t("account_statements.show.delete_with_document"))
+  end
+
+  def account_statement_document_deleted?(statement)
+    link = statement.paperless_link
+    link&.document_id.present? && link.paperless_connection.deletes_document_of?(statement)
+  end
+
   # Where the statement's file opens, or nil when there is none. A file in Paperless comes through
   # Sure, outside Turbo, which would fetch it a second time.
   def account_statement_file_link(statement, disposition:, **options, &block)
@@ -99,9 +111,10 @@ module AccountStatementsHelper
     end
   end
 
-  # Says so when the last try found the file gone from Paperless, or Paperless out of reach.
+  # Says so while a file is on its way to Paperless, when that failed, when the last try found it gone
+  # from there, or when Paperless is out of reach.
   def account_statement_file_status(statement)
-    status = statement.file_status
+    status = { "pending" => "uploading", "failed" => "upload_failed" }.fetch(statement.paperless_link&.status, statement.file_status)
     return if status == "available"
 
     render DS::Pill.new(label: t("account_statements.file_status.#{status}"), tone: :warning, marker: false,
