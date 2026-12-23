@@ -29,6 +29,8 @@ class Provider::Paperless
 
   BadRequest = Class.new(Error)
   BlockedAddress = Class.new(Error)
+  # The document isn't, or is no longer, the statement's file.
+  DifferentFile = Class.new(Error)
   FileTooLarge = Class.new(Error)
   Forbidden = Class.new(Error)
   # A redirect, or a page where JSON was expected: usually a login page in front of Paperless.
@@ -46,6 +48,9 @@ class Provider::Paperless
                      Net::ProtocolError, Net::HTTPBadResponse, Zlib::Error ].freeze
 
   Status = Data.define(:document_count, :superuser)
+  Task = Data.define(:status, :document_ids) do
+    def finished? = status.in?(%w[success failure revoked])
+  end
   Document = Data.define(:id, :title, :created_on, :filename, :content)
   Metadata = Data.define(:checksum, :size, :content_type, :filename)
 
@@ -115,6 +120,42 @@ class Provider::Paperless
     content
   end
 
+  # The document whose original file has this SHA-256, if Sure can see one.
+  def document_id_for(checksum)
+    list(checksum__iexact: checksum, page_size: 1, fields: "id").fetch("results").first&.fetch("id")
+  end
+
+  # Sends a new document and returns the ID of the task that files it.
+  def upload(content, filename:, content_type:)
+    file = UploadedFile.new(content, filename:, content_type:)
+    parse(request(:post, "/api/documents/post_document/", body: { document: file }, timeout: DOWNLOAD_TIMEOUT)).to_s
+  end
+
+  # What became of an upload, or nil when Paperless doesn't know it. A refused duplicate names the
+  # document it duplicates.
+  def task(task_id)
+    data = list(path: "/api/tasks/", task_id:).fetch("results").first
+    data && Task.new(status: data["status"], document_ids: Array(data["related_document_ids"]))
+  end
+
+  # Moves the document to Paperless's trash.
+  def delete(id) = request(:delete, "/api/documents/#{Integer(id)}/")
+
+  # What Sure's Paperless user may do, such as "add_document".
+  def permissions = Array(get_json("/api/ui_settings/")["permissions"])
+
+  # HTTParty sends a file part for anything with a path.
+  class UploadedFile < StringIO
+    attr_reader :original_filename, :content_type
+    alias path original_filename
+
+    def initialize(content, filename:, content_type:)
+      super(content)
+      @original_filename = filename
+      @content_type = content_type
+    end
+  end
+
   private
     # Reading the account's details is a permission of its own; without it, there's no warning.
     def superuser?
@@ -124,13 +165,17 @@ class Provider::Paperless
     end
 
     # Another server's answer has no such list.
-    def list(**query)
-      get_json("/api/documents/", **query).tap { raise LoginPage unless _1.key?("count") && _1.key?("results") }
+    def list(path: "/api/documents/", **query)
+      get_json(path, **query).tap { raise LoginPage unless _1.key?("count") && _1.key?("results") }
     end
 
     def get_json(path, **query)
-      data = JSON.parse(request(:get, path, query:).body.to_s.dup.force_encoding(Encoding::UTF_8))
+      data = parse(request(:get, path, query:))
       data.is_a?(Hash) ? data : raise(LoginPage)
+    end
+
+    def parse(response)
+      JSON.parse(response.body.to_s.dup.force_encoding(Encoding::UTF_8))
     rescue JSON::ParserError
       raise LoginPage
     end

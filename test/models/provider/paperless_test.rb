@@ -118,6 +118,15 @@ class Provider::PaperlessTest < ActiveSupport::TestCase
     assert_not_includes @client.inspect, PAPERLESS_TOKEN
   end
 
+  test "an upload is one multipart request with the file's name and type" do
+    sent = nil
+    stub_request(:post, "#{PAPERLESS_URL}/api/documents/post_document/").with { sent = _1 }.to_return(status: 200, body: '"task-1"')
+
+    assert_equal "task-1", @client.upload("a,b\n", filename: "März.csv", content_type: "text/csv")
+    assert_match(%r{\Amultipart/form-data}, sent.headers["Content-Type"])
+    assert_includes sent.body.b, %(name="document"; filename="März.csv"\r\nContent-Type: text/csv\r\n\r\na,b\n).b
+  end
+
   private
     def connection(url)
       options = @client.send(:guarded_request_options, url)

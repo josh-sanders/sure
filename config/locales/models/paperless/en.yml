@@ -9,6 +9,8 @@ en:
       models:
         paperless_connection:
           attributes:
+            base:
+              missing_permissions: "Sure's Paperless user needs these permissions first: %{permissions}."
             token:
               blank: is needed to connect to this address
             url:
@@ -18,11 +20,20 @@ en:
     errors:
       bad_request: Paperless couldn't understand this request.
       blocked_address: Sure isn't allowed to connect to this Paperless address.
+      different_file: The document in Paperless isn't the same file as this statement's.
       file_too_large: This file is over the size limit for statements.
       forbidden: Sure's Paperless user doesn't have permission for this.
       login_page: Paperless answered with a redirect or a web page instead of data. Check that the address starts with https if your server needs it, and that no login page blocks API requests.
       not_connected: Paperless isn't connected.
       not_found: This document isn't in Paperless any more, or Sure can no longer see it.
+      outcome_unknown: The connection broke while the file was being sent, so it may or may not be in Paperless.
+      rejected: Paperless didn't file it as one document.
+      timed_out: Paperless didn't finish filing it within 30 minutes.
       unauthorized: Paperless didn't accept the API token.
       unavailable: Paperless couldn't be reached.
       unsupported_version: This Paperless version doesn't offer API version 10. Sure needs Paperless-ngx 3.0 or later.
+    permissions:
+      add_document: Add documents
+      delete_document: Delete documents
+      view_paperlesstask: View tasks
+      view_uisettings: View UI settings
