@@ -164,6 +164,8 @@ class AccountStatement < ApplicationRecord
           filename: prepared_upload.filename,
           content_type: prepared_upload.content_type
         )
+        connection = family.paperless_connection
+        statement.build_paperless_link(paperless_connection: connection, status: "pending") if connection&.saves_new_statements?
       end
 
       MetadataDetector.new(statement, content: prepared_upload.content).apply
@@ -290,6 +292,51 @@ class AccountStatement < ApplicationRecord
     end
   end
 
+  # Deletes the statement, after its document in Paperless if the family chose that. When Paperless
+  # refuses, the statement stays and Paperless's error is raised.
+  def remove
+    raise PaperlessLink::StillUploading if paperless_link&.uploading?
+
+    document_id = paperless_link&.document_id
+    if document_id && imports.none? && paperless_link.paperless_connection.deletes_document_of?(self)
+      PaperlessConnection::Trash.new(paperless_link.paperless_connection).delete(document_id, checksum: content_sha256)
+    end
+    destroy
+  end
+
+  # Never raises: the statement is already deleted, or its file is in Paperless now. A copy left
+  # behind stays searchable, so it's recorded where support can see it.
+  def remove_vector_store_document
+    document = vector_store_document
+    return if document.nil?
+    return if family.remove_document(document)
+
+    DebugLogEntry.capture(
+      category: "documents",
+      level: "warn",
+      message: "A statement's indexed copy could not be removed and is still searchable",
+      source: "AccountStatement#remove_vector_store_document",
+      family: family,
+      metadata: { account_statement_id: id, family_document_id: document.id }
+    )
+  rescue StandardError => e
+    DebugLogEntry.capture(
+      category: "documents",
+      level: "warn",
+      message: "Could not remove a statement's indexed copy: #{e.class}: #{e.message}",
+      source: "AccountStatement#remove_vector_store_document",
+      family: family,
+      metadata: { account_statement_id: id }
+    )
+  end
+
+  def index_in_vector_store_later
+    return if searched_in_paperless?
+    return unless uploader && family.embedding_allowed_for?(uploader)
+
+    IndexAccountStatementJob.perform_later(id)
+  end
+
   # Where the file is, or nil: both answer `download`.
   def document_source = original_file.attached? ? original_file : paperless_link
 
@@ -299,6 +346,9 @@ class AccountStatement < ApplicationRecord
 
     paperless_link&.file_status || "missing"
   end
+
+  # Paperless searches its own files, and those on their way there, so Sure makes no search copy.
+  def searched_in_paperless? = paperless_link.present? && !paperless_link.failed?
 
   def stored_in_paperless? = !original_file.attached? && paperless_link.present?
 
@@ -611,38 +661,6 @@ class AccountStatement < ApplicationRecord
       changed = @account_link_changed
       @account_link_changed = false
       changed.present?
-    end
-
-    def index_in_vector_store_later
-      return unless original_file.attached? && uploader && family.embedding_allowed_for?(uploader)
-
-      IndexAccountStatementJob.perform_later(id)
-    end
-
-    # Never raises: the statement is already deleted. A copy left behind stays searchable, so it's
-    # recorded where support can see it.
-    def remove_vector_store_document
-      document = vector_store_document
-      return if document.nil?
-      return if family.remove_document(document)
-
-      DebugLogEntry.capture(
-        category: "documents",
-        level: "warn",
-        message: "Indexed copy of a deleted statement could not be removed and is still searchable",
-        source: "AccountStatement#remove_vector_store_document",
-        family: family,
-        metadata: { account_statement_id: id, family_document_id: document.id }
-      )
-    rescue StandardError => e
-      DebugLogEntry.capture(
-        category: "documents",
-        level: "warn",
-        message: "Could not remove the indexed copy of a deleted statement: #{e.class}: #{e.message}",
-        source: "AccountStatement#remove_vector_store_document",
-        family: family,
-        metadata: { account_statement_id: id }
-      )
     end
 
     def account_belongs_to_family

@@ -6,7 +6,7 @@ class IndexAccountStatementJob < ApplicationJob
   # legacy_uploader_id: carried by jobs queued before statements recorded their uploader.
   def perform(statement_id, legacy_uploader_id = nil)
     statement = AccountStatement.find_by(id: statement_id)
-    return unless statement
+    return if statement.nil? || statement.searched_in_paperless?
 
     uploader = statement.uploader || (User.find_by(id: legacy_uploader_id) if legacy_uploader_id)
     return unless statement.family.embedding_allowed_for?(uploader)

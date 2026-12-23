@@ -15,8 +15,33 @@ class PaperlessConnection < ApplicationRecord
 
   validates :url, presence: true
   validate :url_is_plain_http
+  validate :paperless_allows_options, on: :options
+
+  # What Sure's Paperless user needs before a family can turn an option on.
+  OPTION_PERMISSIONS = {
+    save_new_statements: %w[add_document view_paperlesstask],
+    delete_documents: %w[delete_document]
+  }.freeze
 
   def connected? = token.present?
+
+  def saves_new_statements? = connected? && save_new_statements?
+
+  # Whether deleting a statement also moves its document to the trash. A statement moves with its
+  # account when someone changes household; its document stays the first family's.
+  def deletes_document_of?(statement) = connected? && delete_documents? && statement.family_id == family_id
+
+  # What goes to the trash when the family is deleted or reset.
+  def documents_deleted_with_family
+    return [] unless connected? && delete_documents? && delete_with_family?
+
+    paperless_links.where.not(document_id: nil).joins(:account_statement).where(account_statements: { family_id: })
+      .pluck(:document_id, "account_statements.content_sha256")
+  end
+
+  def holds?(document_id, statement)
+    with_client { _1.metadata(document_id) }.checksum == statement.content_sha256
+  end
 
   # Saves a new address or token only once Paperless accepts it. A blank token keeps the stored
   # one, except for a new address, which must never be sent another server's token.
@@ -45,6 +70,12 @@ class PaperlessConnection < ApplicationRecord
     false
   end
 
+  def change_options(options)
+    assign_attributes(options)
+    self.delete_with_family = false unless delete_documents?
+    save(context: :options)
+  end
+
   def recheck
     with_client { record_status(_1.check) }
     save!
@@ -70,11 +101,11 @@ class PaperlessConnection < ApplicationRecord
     end
   end
 
+  def client = Provider::Paperless.new(url:, token:)
+
   def last_error_message = last_error && I18n.t("paperless.errors.#{last_error}")
 
   private
-    def client = Provider::Paperless.new(url:, token:)
-
     def record_status(status)
       assign_attributes(document_count: status.document_count, superuser: status.superuser, verified_at: Time.current, last_error: nil)
     end
@@ -101,6 +132,20 @@ class PaperlessConnection < ApplicationRecord
       found = client.checksums(linked.keys)
       found.any? && found.all? { |document_id, checksums| linked[document_id].in?(checksums) }
     end
+
+    def paperless_allows_options
+      needed = OPTION_PERMISSIONS.select { |option, _| will_save_change_to_attribute?(option, to: true) }.values.flatten
+      return if needed.empty?
+
+      missing = needed - with_client(&:permissions)
+      errors.add(:base, :missing_permissions, permissions: permission_names(missing)) if missing.any?
+    rescue Provider::Paperless::Forbidden
+      errors.add(:base, :missing_permissions, permissions: permission_names([ "view_uisettings" ]))
+    rescue Provider::Paperless::Error => e
+      errors.add(:base, e.user_message)
+    end
+
+    def permission_names(permissions) = permissions.map { I18n.t("paperless.permissions.#{_1}") }.to_sentence
 
     def url_is_plain_http
       return if url.blank?

@@ -76,12 +76,14 @@ class Family::FinancialDataReset
       after_counts = before_counts
     else
       blob_ids = []
+      paperless_documents = family.paperless_connection&.documents_deleted_with_family
       ActiveRecord::Base.transaction do
         blob_ids = active_storage_blob_ids
         delete_financial_data!
       end
       purge_unattached_blobs(blob_ids)
       family.reload
+      family.trash_paperless_documents(paperless_documents)
       after_counts = counts
     end
 

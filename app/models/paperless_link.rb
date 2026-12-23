@@ -5,14 +5,46 @@ class PaperlessLink < ApplicationRecord
   belongs_to :paperless_connection
   belongs_to :account_statement
 
-  # missing: Paperless no longer shows the document to Sure. A failed connection doesn't change it.
-  enum :status, { ready: "ready", missing: "missing" }, validate: true, default: "ready"
+  StillUploading = Class.new(StandardError)
+  # Well past the time an upload may take, so its job must have been lost.
+  STALLED_AFTER = 1.hour
 
-  validates :document_id, presence: true, uniqueness: { scope: :paperless_connection_id }
+  # pending: on its way from Sure, which has the file until then. failed: it stayed in Sure.
+  # missing: Paperless no longer shows the document to Sure. A failed connection doesn't change it.
+  enum :status, { pending: "pending", failed: "failed", ready: "ready", missing: "missing" }, validate: true, default: "ready"
+
+  validates :document_id, presence: true, unless: -> { pending? || failed? }
+  validates :document_id, uniqueness: { scope: :paperless_connection_id }, allow_nil: true
   # A statement moves with its account when someone changes household; its file stays where it is.
   validate :connection_belongs_to_family, on: :create
   # A document ID means something on one server only (PaperlessConnection#connect).
   validate :address_unchanged, if: :will_save_change_to_document_id?
+
+  after_create_commit -> { PaperlessUploadJob.perform_later(self) }, if: :pending?
+
+  # reason: a key of paperless.errors.
+  def fail!(reason)
+    update!(status: "failed", error: reason, task_id: nil, submitted_at: nil)
+    account_statement.index_in_vector_store_later
+    DebugLogEntry.capture(category: "documents", level: "warn", message: "Saving a statement to Paperless failed: #{reason}",
+                          source: self.class.name, provider_key: "paperless", family: account_statement.family,
+                          metadata: { account_statement_id:, error: reason })
+  end
+
+  def uploading? = pending? && !stalled?
+
+  def can_retry? = failed? || stalled?
+
+  def retry!
+    with_lock do
+      next unless can_retry?
+
+      update!(status: "pending", error: nil, updated_at: Time.current)
+      PaperlessUploadJob.perform_later(self)
+    end
+  end
+
+  def error_message = error && I18n.t("paperless.errors.#{error}")
 
   # Asks for the document first: a trashed document's file still downloads.
   def download
@@ -33,6 +65,8 @@ class PaperlessLink < ApplicationRecord
   end
 
   private
+    def stalled? = pending? && updated_at < STALLED_AFTER.ago
+
     def read(&)
       paperless_connection.with_client(&).tap { ready! unless ready? }
     rescue Provider::Paperless::NotFound, Provider::Paperless::Forbidden
