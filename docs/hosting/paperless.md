@@ -1,0 +1,55 @@
+# Paperless-ngx: keep statements in your own document server
+
+A family can use its own [Paperless-ngx](https://docs.paperless-ngx.com/) server with the Statement Vault. Paperless holds the file, its OCR text and the search index. Sure keeps the financial record: account, period, balances, coverage and reconciliation.
+
+It's optional. Without a connection, the vault works as before.
+
+**Supported version:** Paperless-ngx 3.0 or later. Sure is built for and tested on Paperless REST API version 10.
+
+## Set up Paperless
+
+1. **Create a separate, non-admin Paperless user for Sure, and use its token.** Never use a personal or superuser token, because [superusers see every document](https://docs.paperless-ngx.com/usage/#permissions).
+2. **Give the user, or a group it belongs to, permission to view** documents and UI settings. Sure reads UI settings only to warn you about a superuser's token.
+3. **Share only financial documents with that user or group.** A [workflow](https://docs.paperless-ngx.com/usage/#workflows) can do this for new documents, and a bulk edit for existing ones. Sharing a tag doesn't share the documents that have it.
+4. **Give every other document an owner.** Paperless shows documents without an owner to every user, and files from the consume folder have no owner by default.
+5. **Give Sure an address that accepts API tokens.** If a reverse proxy puts a login page in front of Paperless, use Paperless's internal address or let token requests to `/api/` through.
+
+## Connect Sure
+
+A family admin opens **Settings → Document storage**, enters the address and token, and chooses **Connect**. Sure shows how many documents it can see. If that's your whole archive, go back to steps 3 and 4.
+
+- The token is never shown again. Changing the address means entering it again.
+- Once statements are linked, Sure accepts a new address only if it's the same Paperless server, because document IDs mean something on one server only.
+- **Disconnect** removes the token. Statements stay in Sure, and their files open again after you reconnect.
+
+## Use it
+
+- **Add a statement:** choose **Add from Paperless** in the Statement Vault or on an account's Statements tab. Sure downloads the file once to read the period, balances and likely account, and doesn't keep it.
+- **Import transactions:** PDF import reads the file from Paperless.
+- **Ask the assistant:** document search includes Paperless, by keyword, even without an embedding model. It covers every document Sure's Paperless user can see, not only linked statements. Matching text is sent to the AI model your household uses for chat.
+
+**Who sees what in Sure:** a document linked to an account is visible only to people who can see that account. Admins and members can find documents that aren't linked to a statement. Guests can't.
+
+Sure only reads from Paperless. It never adds, changes or deletes anything there.
+
+## Network
+
+- An `https://` address uses `HTTPS_PROXY`, then `HTTP_PROXY`, unless `NO_PROXY` covers it. See [Outbound proxy](ai.md#outbound-proxy).
+- An `http://` address connects directly, because a proxy would look up the host itself and bypass Sure's address check. Managed installs accept only `https://`.
+- If Sure uses [Pipelock](pipelock.md) and Paperless is on your local network, add the Paperless host to `NO_PROXY`. Pipelock blocks private addresses by default.
+- Self-hosted installs may use private addresses. Cloud metadata addresses are always blocked.
+
+## Troubleshooting
+
+| Message | What to check |
+| --- | --- |
+| Paperless answered with a redirect or a web page | The address needs `https://`, or a login page is in front of Paperless (step 5) |
+| Paperless didn't accept the API token | Copy the token again from Sure's user in Paperless |
+| Paperless couldn't be reached | The address, the certificate and your proxy settings |
+| Doesn't offer API version 10 | Update to Paperless-ngx 3.0 or later |
+| A statement shows **Missing** | The document was deleted in Paperless, or is no longer shared with Sure's user |
+
+## Limits
+
+- Search matches words, not meaning. Paperless 3 can build a semantic index, but its API has no way to search it.
+- Paperless doesn't mark where pages end, so the assistant reads a document as one long page.

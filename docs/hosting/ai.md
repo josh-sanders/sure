@@ -1774,6 +1774,9 @@ one page image per request) has been tested live; Mistral's hasn't. A llama.cpp 
 
 ### Vector Store (Document Search)
 
+To search documents in your own Paperless-ngx server instead, without an embedding model, see
+[Paperless-ngx](paperless.md).
+
 **Since the AI plumbing's documents release:**
 
 - When the backend asks Sure to embed, embeddings go through the same HTTP stack as every other
