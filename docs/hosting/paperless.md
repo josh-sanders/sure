@@ -40,7 +40,26 @@ A family admin opens **Settings → Statement Vault**, goes to **Paperless-ngx**
 
 **Who sees what in Sure:** a document linked to an account is visible only to people who can see that account. Admins and members can find documents that aren't linked to a statement. Guests can't.
 
-Sure only reads from Paperless. It never adds, changes or deletes anything there.
+## Adding and deleting
+
+With these settings off, Sure only reads from Paperless. A family admin can turn on each one under **Settings → Statement Vault**, in the Paperless-ngx section:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Save new statements to Paperless | Off | Files uploaded to Sure, by the web, the API, the assistant or PDF import, move to Paperless. Sure removes its own copy only once Paperless has filed exactly the same file. |
+| Reuse identical files | On | Before uploading, Sure looks for the same file in Paperless and links it. |
+| Delete from Paperless too | Off | Deleting a statement moves its document to Paperless's trash first. If Paperless refuses or can't be reached, the statement stays. |
+| Include resets and account deletion | Off | Resetting or deleting the family also moves its linked documents to the trash. |
+
+**Permissions:** saving needs permission to add documents and view tasks in Paperless, and deleting needs permission to delete documents. Sure checks this when you turn a setting on.
+
+**Ownership:** documents Sure adds belong to its Paperless user. To see them in Paperless yourself, add a workflow that shares that user's documents with you.
+
+**If an upload fails,** the file stays in Sure and the statement shows **Not in Paperless**, with the reason and a **Try again** button. This also happens when Paperless changes the file as it arrives, for example by splitting it. Sure never sends a file twice by itself.
+
+**File types:** CSV and XLSX files that Paperless can't read stay in Sure as usual.
+
+Unlinking a statement, deleting an account in Sure and disconnecting Paperless never delete anything in Paperless. Sure never edits a document.
 
 ## Network
 
@@ -57,6 +76,7 @@ Sure only reads from Paperless. It never adds, changes or deletes anything there
 | Paperless didn't accept the API token | Copy the token again from Sure's user in Paperless |
 | Paperless couldn't be reached | The address, the certificate and your proxy settings |
 | Doesn't offer API version 10 | Update to Paperless-ngx 3.0 or later |
+| Sure's Paperless user needs these permissions first | Give Sure's user, or its group, the permissions named |
 | A statement shows **Missing** | The document was deleted in Paperless, or is no longer shared with Sure's user. After a move to another household, the first household may have been deleted too. The statement keeps its figures. To use the file again, delete the statement and add it once more |
 
 ## Limits
