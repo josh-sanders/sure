@@ -1,0 +1,28 @@
+---
+en:
+  activerecord:
+    attributes:
+      paperless_connection:
+        token: API token
+        url: Paperless address
+    errors:
+      models:
+        paperless_connection:
+          attributes:
+            token:
+              blank: is needed to connect to this address
+            url:
+              different_server: is a different Paperless server from the one that holds your linked statements
+              invalid: must be a plain web address, such as https://paperless.example.com
+  paperless:
+    errors:
+      bad_request: Paperless couldn't understand this request.
+      blocked_address: Sure isn't allowed to connect to this Paperless address.
+      file_too_large: This file is over the size limit for statements.
+      forbidden: Sure's Paperless user doesn't have permission for this.
+      login_page: Paperless answered with a redirect or a web page instead of data. Check that the address starts with https if your server needs it, and that no login page blocks API requests.
+      not_connected: Paperless isn't connected.
+      not_found: This document isn't in Paperless any more, or Sure can no longer see it.
+      unauthorized: Paperless didn't accept the API token.
+      unavailable: Paperless couldn't be reached.
+      unsupported_version: This Paperless version doesn't offer API version 10. Sure needs Paperless-ngx 3.0 or later.
