@@ -587,9 +587,11 @@ class PdfImport < Import
 
   def pdf_file_content
     return @pdf_file_content if defined?(@pdf_file_content)
-    return @pdf_file_content = account_statement.original_file.download if statement_backed?
+    return @pdf_file_content = account_statement.document_source.download if statement_backed?
 
     @pdf_file_content = pdf_file.download if pdf_file.attached?
+  rescue Provider::Paperless::Error => e
+    raise DocumentFile::Error.new(e.user_message, code: :unreadable)
   end
 
   def pdf_filename
@@ -599,7 +601,7 @@ class PdfImport < Import
   end
 
   def statement_backed?
-    account_statement&.original_file&.attached?
+    account_statement&.document_source.present?
   end
 
   def required_column_keys
