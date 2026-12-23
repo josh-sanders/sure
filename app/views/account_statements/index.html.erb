@@ -33,6 +33,7 @@
           <%= form.submit t("account_statements.form.inbox_upload") %>
         </div>
       <% end %>
+      <%= render "account_statements/add_from_paperless" %>
     </div>
 
     <div class="rounded-xl bg-container-inset space-y-1 p-1">
@@ -61,6 +62,7 @@
                       <%= icon(account_statement_file_icon(statement), size: "sm") %>
                       <span class="truncate"><%= statement.filename %></span>
                     <% end %>
+                    <%= account_statement_file_status(statement) %>
                     <p class="text-xs text-secondary"><%= number_to_human_size(statement.byte_size) %></p>
                   </td>
                   <td class="px-3 py-3 text-sm text-secondary"><%= account_statement_period(statement) %></td>
@@ -139,6 +141,7 @@
                       <%= icon(account_statement_file_icon(statement), size: "sm") %>
                       <span class="truncate"><%= statement.filename %></span>
                     <% end %>
+                    <%= account_statement_file_status(statement) %>
                   </td>
                   <td class="px-3 py-3 text-sm text-secondary"><%= statement.account&.name %></td>
                   <td class="px-3 py-3 text-sm text-secondary"><%= account_statement_period(statement) %></td>
@@ -147,10 +150,8 @@
                       <%= link_to account_statement_path(statement), aria: { label: t("account_statements.table.view") } do %>
                         <%= icon("eye", class: "w-5 h-5 text-primary") %>
                       <% end %>
-                      <% if statement.original_file.attached? %>
-                        <%= link_to rails_blob_path(statement.original_file, disposition: "attachment"), aria: { label: t("account_statements.table.download") } do %>
-                          <%= icon("download", class: "w-5 h-5 text-primary") %>
-                        <% end %>
+                      <%= account_statement_file_link(statement, disposition: "attachment", aria: { label: t("account_statements.table.download") }) do %>
+                        <%= icon("download", class: "w-5 h-5 text-primary") %>
                       <% end %>
                     </div>
                   </td>

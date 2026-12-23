@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
 class AccountStatementsController < ApplicationController
-  before_action :set_statement, only: %i[show update destroy link unlink reject]
+  before_action :set_statement, only: %i[show file update destroy link unlink reject]
   before_action :ensure_statement_manager!, only: %i[index create update destroy link unlink reject]
 
   def index
     account_statements = Current.family.account_statements
-      .with_attached_original_file
+      .with_file_location
       .includes(:account, :suggested_account)
-    visible_storage_scope = Current.family.account_statements.viewable_by(Current.user)
+    visible_storage_scope = Current.family.account_statements.viewable_by(Current.user).where.missing(:paperless_link)
     linked_statement_scope = account_statements.viewable_by(Current.user).with_account.by_period
 
     @unmatched_pagy, @unmatched_statements = pagy(account_statements.inbox.ordered, limit: safe_per_page, page_param: :unmatched_page)
@@ -32,6 +32,18 @@ class AccountStatementsController < ApplicationController
       [ @statement.filename, nil ]
     ]
     render layout: "settings"
+  end
+
+  # A file in Paperless, passed on with the statement's own permissions. Only PDFs open in the
+  # browser, because the file is served from Sure's own address.
+  def file
+    raise ActiveRecord::RecordNotFound unless @statement.stored_in_paperless?
+
+    inline = @statement.pdf? && params[:disposition] == "inline"
+    send_data @statement.document_source.download, filename: @statement.filename, type: @statement.content_type,
+              disposition: inline ? "inline" : "attachment"
+  rescue Provider::Paperless::Error => e
+    redirect_to account_statement_path(@statement), alert: e.user_message
   end
 
   def create
@@ -139,7 +151,7 @@ class AccountStatementsController < ApplicationController
 
     def set_statement
       @statement = Current.family.account_statements
-        .with_attached_original_file
+        .with_file_location
         .includes(:account, :suggested_account)
         .find(params[:id])
 

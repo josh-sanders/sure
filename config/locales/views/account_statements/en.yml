@@ -31,7 +31,13 @@ en:
     destroy:
       failure: Statement could not be deleted.
       success: Statement deleted.
+    file_status:
+      missing: Missing
+      missing_hint: Paperless no longer has this document, or Sure can no longer see it.
+      unavailable: Unavailable
+      unavailable_hint: Sure can't reach the family's Paperless right now.
     form:
+      add_from_paperless: Add from Paperless
       account_upload: Upload statement
       files_hint: PDF, CSV, or XLSX. %{max_size}MB max per file.
       files_label: Statement files

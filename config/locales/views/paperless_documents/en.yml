@@ -1,0 +1,17 @@
+---
+en:
+  paperless_documents:
+    create:
+      invalid_file: Only PDF, CSV and XLSX files under the size limit can be added as statements.
+      success: Statement added from Paperless.
+    index:
+      add: Add
+      add_document: Add %{title}
+      added: Added
+      empty: No documents found.
+      for_account: Adds a statement to %{account}. The file stays in Paperless.
+      for_inbox: Adds a statement to the inbox. The file stays in Paperless.
+      search: Search
+      search_placeholder: Search Paperless
+      title: Add from Paperless
+      unsupported: Not a PDF, CSV or XLSX
