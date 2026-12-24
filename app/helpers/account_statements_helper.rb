@@ -89,6 +89,13 @@ module AccountStatementsHelper
     end
   end
 
+  def account_statement_deletion_confirm(statement)
+    return CustomConfirm.for_noun_deletion("statement") unless statement.deletes_paperless_document?
+
+    CustomConfirm.new(destructive: true, title: t("account_statements.show.delete_with_document_title"),
+                      body: t("account_statements.show.delete_with_document_body"), btn_text: t("account_statements.show.delete_with_document"))
+  end
+
   # Where the statement's file opens, or nil when there is none. A file in Paperless comes through
   # Sure, outside Turbo, which would fetch it a second time.
   def account_statement_file_link(statement, disposition:, **options, &block)
@@ -99,12 +106,25 @@ module AccountStatementsHelper
     end
   end
 
-  # Says so when the last try found the file gone from Paperless, or Paperless out of reach.
+  # Says so while a file is on its way to Paperless or waiting for it, when that failed, when the last try found it gone
+  # from there, or when Paperless is out of reach.
   def account_statement_file_status(statement)
-    status = statement.file_status
-    return if status == "available"
+    return unless (status = file_status_to_show(statement))
 
     render DS::Pill.new(label: t("account_statements.file_status.#{status}"), tone: :warning, marker: false,
                         title: t("account_statements.file_status.#{status}_hint"))
   end
+
+  # The same in a sentence, for a statement's own page: a phone doesn't show the badge's title.
+  def account_statement_file_status_hint(statement)
+    status = file_status_to_show(statement)
+    t("account_statements.file_status.#{status}_hint") if status
+  end
+
+  private
+    def file_status_to_show(statement)
+      link = statement.paperless_link
+      status = link&.waiting? ? "waiting" : { "pending" => "uploading", "failed" => "upload_failed" }.fetch(link&.status, statement.file_status)
+      status unless status == "available"
+    end
 end

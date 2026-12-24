@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 class AccountStatementsController < ApplicationController
-  before_action :set_statement, only: %i[show file update destroy link unlink reject]
-  before_action :ensure_statement_manager!, only: %i[index create update destroy link unlink reject]
+  before_action :set_statement, only: %i[show file retry_upload update destroy link unlink reject]
+  before_action :ensure_statement_manager!, only: %i[index create retry_upload update destroy link unlink reject]
 
   def index
     account_statements = Current.family.account_statements
@@ -44,6 +44,13 @@ class AccountStatementsController < ApplicationController
               disposition: inline ? "inline" : "attachment"
   rescue Provider::Paperless::Error => e
     redirect_to account_statement_path(@statement), alert: e.user_message
+  end
+
+  def retry_upload
+    return if @statement.account && !require_account_permission!(@statement.account)
+
+    @statement.paperless_link&.retry!
+    redirect_to account_statement_path(@statement), notice: t("account_statements.retry_upload.success")
   end
 
   def create
@@ -138,13 +145,17 @@ class AccountStatementsController < ApplicationController
     else
       redirect_back_or_to redirect_path, alert: t("account_statements.destroy.failure")
     end
+  rescue PaperlessLink::StillUploading
+    redirect_back_or_to redirect_path, alert: t("account_statements.destroy.still_uploading")
+  rescue Provider::Paperless::Error => e
+    redirect_back_or_to redirect_path, alert: t("account_statements.destroy.paperless_failure", error: e.user_message)
   end
 
   private
     # The foreign key refuses the DELETE when an import arrived after the
     # model's check for imports.
     def destroy_statement
-      @statement.destroy
+      @statement.remove
     rescue ActiveRecord::InvalidForeignKey
       false
     end

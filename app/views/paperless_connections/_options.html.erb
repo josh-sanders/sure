@@ -1,0 +1,8 @@
+<%# locals: (connection:) %>
+<%= settings_section title: t(".title"), subtitle: t(".description") do %>
+  <div class="divide-y divide-subdued">
+    <%= render "paperless_connections/switches", connection:, options: %i[save_new_statements reuse_identical_files] %>
+    <%= render "paperless_connections/upload_tag", connection: %>
+    <%= render "paperless_connections/switches", connection:, options: %i[delete_documents delete_with_family] %>
+  </div>
+<% end %>

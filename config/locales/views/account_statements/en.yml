@@ -30,12 +30,20 @@ en:
         other: "%{count} statements uploaded."
     destroy:
       failure: Statement could not be deleted.
+      paperless_failure: "The statement was kept, because its document couldn't be deleted from Paperless. %{error}"
+      still_uploading: This statement's file is still uploading to Paperless. Try again in a moment.
       success: Statement deleted.
     file_status:
       missing: Missing
       missing_hint: Sure can no longer find this file. The statement's details are kept.
       unavailable: Unavailable
       unavailable_hint: Sure can't reach the family's Paperless right now.
+      upload_failed: Not in Paperless
+      upload_failed_hint: Saving this file to Paperless failed, so it's still in Sure.
+      uploading: Uploading
+      uploading_hint: Paperless is filing this document. Sure has the file until that's done.
+      waiting: Waiting for Paperless
+      waiting_hint: Paperless can't be reached, so this file is still in Sure. Sure keeps trying by itself.
     form:
       account_upload: Upload statement
       add_from_paperless: Add from Paperless
@@ -72,6 +80,8 @@ en:
       unavailable: Not checked
     reject:
       success: Statement match rejected.
+    retry_upload:
+      success: Trying again to save this file to Paperless.
     show:
       account_label: Account
       account_last4_hint: Account last four
@@ -79,6 +89,9 @@ en:
       closing_balance: Closing balance
       currency: Currency
       delete: Delete
+      delete_with_document: Delete statement and document
+      delete_with_document_body: This deletes the statement from Sure and moves its document to the trash in Paperless.
+      delete_with_document_title: Delete statement and document?
       difference: Difference
       download: Download
       institution_name_hint: Institution hint
@@ -94,6 +107,7 @@ en:
       reconciliation_title: Reconciliation
       reconciliation_unavailable: Add a statement period and opening or closing balance, then make sure Sure has balance history for those dates.
       reject: Reject
+      retry_upload: Try again
       save: Save statement
       statement_amount: Statement
       suggested_account: Suggested account is %{account} (%{confidence} confidence).

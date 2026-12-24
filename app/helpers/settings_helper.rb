@@ -168,6 +168,22 @@ module SettingsHelper
     time_ago_in_words(time).sub(/\Aabout /, "")
   end
 
+  # The last person to leave takes the family with them.
+  def account_deletion_confirm
+    return CustomConfirm.for_noun_deletion("your account", high_severity: true) unless Current.family.users.one?
+
+    family_deletion_confirm(title: t("shared.custom_confirm.resource_deletion_title", resource: "Your Account"),
+                            body: t("shared.custom_confirm.resource_deletion_body", resource: "your account"),
+                            btn_text: t("shared.custom_confirm.resource_deletion_btn_text", resource: "Your Account"))
+  end
+
+  # Tells an admin when resetting or deleting the family also moves its Paperless documents to the trash.
+  def family_deletion_confirm(title:, body:, btn_text:)
+    count = Current.family.paperless_connection&.links_deleted_with_family&.count.to_i
+    body = [ body, t("paperless_connections.documents_deleted", count:) ].join(" ") if count.positive?
+    CustomConfirm.new(title:, body:, btn_text:, destructive: true, high_severity: true)
+  end
+
   private
     def sync_based_summary(provider_key)
       health = @provider_sync_health&.dig(provider_key) || {}

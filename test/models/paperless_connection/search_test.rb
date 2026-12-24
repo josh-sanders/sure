@@ -52,6 +52,19 @@ class PaperlessConnection::SearchTest < ActiveSupport::TestCase
     assert_equal [ [ "rent shared", shared.id ] ], member_hits.map { _1.values_at(:content, :account_statement_id) }
   end
 
+  test "an unfinished or failed upload's document follows its statement until they're linked" do
+    @connection.update!(save_new_statements: true)
+    file = uploaded_file(filename: "private.csv", content_type: "text/csv", content: "a,b\n1,2\n")
+    statement = AccountStatement.create_from_upload!(family: @admin.family, account: accounts(:other_asset), file:, uploader: @admin)
+    stub_paperless_search("rent", paperless_document(1, content: "rent private", filename: "private.csv"), paperless_document(2, content: "rent"))
+
+    %w[pending failed].each do |status|
+      statement.paperless_link.update!(status:)
+      assert_equal [ "rent private", "rent" ], hits("rent").pluck(:content)
+      assert_equal [ "rent" ], hits("rent", user: users(:family_member)).pluck(:content), status
+    end
+  end
+
   test "the picker lists the latest documents, or those matching, with their statements" do
     statement = link(1, accounts(:depository))
     latest = stub_request(:get, "#{PAPERLESS_URL}/api/documents/").with(query: hash_including("ordering" => "-added"))

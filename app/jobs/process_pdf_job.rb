@@ -132,7 +132,7 @@ class ProcessPdfJob < ApplicationJob
     # is searched there.
     def upload_to_vector_store(pdf_import, family:, document_type:)
       statement = pdf_import.account_statement
-      return if statement.nil? || statement.stored_in_paperless? || !Ai.available?(:embed, family:)
+      return if statement.nil? || statement.searched_in_paperless? || !Ai.available?(:embed, family:)
 
       statement.with_lock { upload_document(pdf_import, family, document_type, statement) }
     end

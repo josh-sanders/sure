@@ -784,12 +784,16 @@ Rails.application.routes.draw do
 
   resource :paperless_connection, only: %i[update destroy] do
     post :test
+    patch :options
+    patch :tag, action: :choose_tag
+    post :tag, action: :create_tag
   end
   resources :paperless_documents, only: %i[index create]
 
   resources :account_statements, only: %i[index show create update destroy] do
     member do
       get :file
+      post :retry_upload
       patch :link
       patch :unlink
       patch :reject

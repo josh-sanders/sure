@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -2004,12 +2004,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
 
   create_table "paperless_connections", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.boolean "delete_documents", default: false, null: false
+    t.boolean "delete_with_family", default: false, null: false
     t.integer "document_count"
     t.uuid "family_id", null: false
     t.string "last_error"
+    t.boolean "reuse_identical_files", default: true, null: false
+    t.boolean "save_new_statements", default: false, null: false
     t.boolean "superuser", default: false, null: false
     t.text "token"
     t.datetime "updated_at", null: false
+    t.bigint "upload_tag_id"
+    t.string "upload_tag_name"
     t.string "url", null: false
     t.datetime "verified_at"
     t.index ["family_id"], name: "index_paperless_connections_on_family_id", unique: true
@@ -2018,9 +2024,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
   create_table "paperless_links", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "account_statement_id", null: false
     t.datetime "created_at", null: false
-    t.bigint "document_id", null: false
+    t.bigint "document_id"
+    t.string "error"
     t.uuid "paperless_connection_id", null: false
     t.string "status", default: "ready", null: false
+    t.datetime "submitted_at"
+    t.string "task_id"
     t.datetime "updated_at", null: false
     t.index ["account_statement_id"], name: "index_paperless_links_on_account_statement_id", unique: true
     t.index ["paperless_connection_id", "document_id"], name: "index_paperless_links_on_connection_and_document", unique: true

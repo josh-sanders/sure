@@ -27,13 +27,23 @@
             <%= button_to account_statement_path(@statement),
                           method: :delete,
                           class: "inline-flex items-center gap-2 text-sm font-medium text-destructive",
-                          data: { turbo_confirm: CustomConfirm.for_noun_deletion("statement") } do %>
+                          data: { turbo_confirm: account_statement_deletion_confirm(@statement) } do %>
               <%= icon("trash-2", size: "sm", color: "destructive") %>
               <%= t(".delete") %>
             <% end %>
           <% end %>
         </div>
       </div>
+      <% if @statement.paperless_link&.can_retry? %>
+        <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-sm text-secondary"><%= safe_join([ account_statement_file_status_hint(@statement), @statement.paperless_link.error_message ].compact, " ") %></p>
+          <% if @can_manage_statement %>
+            <%= render DS::Button.new(text: t(".retry_upload"), variant: "secondary", size: "sm", href: retry_upload_account_statement_path(@statement), method: :post) %>
+          <% end %>
+        </div>
+      <% elsif (hint = account_statement_file_status_hint(@statement)) %>
+        <p class="mt-4 text-sm text-secondary"><%= hint %></p>
+      <% end %>
     </div>
 
     <div class="grid gap-4 lg:grid-cols-[1fr_22rem]">

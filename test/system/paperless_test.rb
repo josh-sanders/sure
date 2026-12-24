@@ -37,6 +37,46 @@ class PaperlessTest < ApplicationSystemTestCase
     screenshots "statement"
   end
 
+  test "turns on saving, uploads a statement and shows why Paperless didn't take it" do
+    connect_paperless(users(:family_admin).family)
+    stub_request(:get, "#{PAPERLESS_URL}/api/ui_settings/")
+      .to_return(paperless_json(user: { is_superuser: false }, permissions: %w[add_document view_paperlesstask delete_document]))
+
+    visit account_statements_path
+    find("label[for=paperless_connection_save_new_statements]").click
+    assert_text I18n.t("paperless_connections.options.success")
+    find("label[for=paperless_connection_delete_documents]").click
+    assert_selector "#paperless_connection_delete_with_family:not([disabled])", visible: :all
+
+    visit account_statements_path
+    stub_paperless_tags("sure")
+    stub_request(:post, "#{PAPERLESS_URL}/api/tags/").to_return(paperless_json(id: 5, name: "sure").merge(status: 201))
+    fill_in I18n.t("paperless_connections.upload_tag.label"), with: "sure\t"
+    assert_text I18n.t("paperless_connections.upload_tag.not_found")
+    screenshots "tag", at: "#paperless_upload_tag"
+    click_on I18n.t("paperless_connections.upload_tag.create")
+    assert_text I18n.t("paperless_connections.create_tag.success")
+    screenshots "options", at: "#paperless_connection"
+
+    file = uploaded_file(filename: "a.csv", content_type: "text/csv", content: "a,b\n1,2\n")
+    user = User.find(users(:family_admin).id)
+    statement = AccountStatement.create_from_upload!(family: user.family, account: nil, file:, uploader: user)
+    visit account_statement_path(statement)
+    assert_text I18n.t("account_statements.file_status.uploading")
+
+    statement.paperless_link.wait_for_paperless!
+    visit account_statement_path(statement)
+    assert_text I18n.t("account_statements.file_status.waiting_hint")
+    screenshots "waiting"
+
+    statement.paperless_link.fail!("rejected")
+    visit account_statement_path(statement)
+    assert_text I18n.t("paperless.errors.rejected")
+    screenshots "upload-failed"
+    click_on I18n.t("account_statements.show.retry_upload")
+    assert_text I18n.t("account_statements.retry_upload.success")
+  end
+
   private
     # PAPERLESS_SCREENSHOTS=dir keeps desktop and phone pictures for a review.
     def screenshots(name, at: nil)
@@ -44,7 +84,7 @@ class PaperlessTest < ApplicationSystemTestCase
 
       { desktop: [ 1400, 1000 ], phone: [ 390, 844 ] }.each do |size, (width, height)|
         page.driver.browser.manage.window.resize_to(width, height)
-        page.execute_script("document.querySelector(arguments[0]).scrollIntoView()", at) if at
+        page.execute_script("document.querySelector(arguments[0]).scrollIntoView({ block: 'center' })", at) if at
         sleep 0.4
         page.save_screenshot(File.join(dir, "#{name}-#{size}.png"))
       end

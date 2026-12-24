@@ -50,12 +50,19 @@ class PaperlessConnection::Search
     def readable(documents)
       links = @connection.paperless_links.where(document_id: documents.map(&:id)).includes(:account_statement).index_by(&:document_id)
       viewable = AccountStatement.viewable_by(@user).where(id: links.values.map(&:account_statement_id)).ids.to_set
-      manager = AccountStatement.statement_manager?(@user)
+      withheld = AccountStatement.statement_manager?(@user) ? withheld_filenames(documents) : documents.map(&:filename)
 
       documents.filter_map do |document|
         statement = links[document.id]&.account_statement
-        [ document, statement ] if statement ? viewable.include?(statement.id) : manager
+        [ document, statement ] if statement ? viewable.include?(statement.id) : !document.filename.in?(withheld)
       end
+    end
+
+    # Paperless may have filed an upload before Sure knows its document, or although Sure counts it
+    # as failed. Until they are linked, the filename is all that tells whose document it is.
+    def withheld_filenames(documents)
+      AccountStatement.joins(:paperless_link).merge(@connection.paperless_links.unfinished)
+        .where(filename: documents.map(&:filename)).where.not(id: AccountStatement.viewable_by(@user).select(:id)).pluck(:filename)
     end
 
     # The stretch of text holding the most different search words, starting a little before them.

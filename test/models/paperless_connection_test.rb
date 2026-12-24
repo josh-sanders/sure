@@ -67,6 +67,31 @@ class PaperlessConnectionTest < ActiveSupport::TestCase
     assert connection.connect(url: "https://new.example.test", token: "new")
   end
 
+  test "a new address looks the tag for uploads up by its name, because its ID may be another tag there" do
+    connection = connect_paperless(@family)
+    connection.update!(upload_tag_id: 5, upload_tag_name: "sure")
+    link_documents(7 => "%PDF-1.4 first")
+    stub_check("https://new.example.test")
+    stub_paperless_checksums("https://new.example.test", 7 => "%PDF-1.4 first")
+    stub_paperless_tags("sure", { 9 => "Sure" }, "https://new.example.test")
+
+    assert connection.connect(url: "https://new.example.test", token: "new")
+    assert_equal [ 9, "Sure" ], connection.reload.values_at(:upload_tag_id, :upload_tag_name)
+  end
+
+  test "a new address without the tag for uploads, or that won't show it, clears it" do
+    connection = connect_paperless(@family)
+    lookup = stub_paperless_tags("sure", {}, "https://new.example.test")
+    stub_check("https://new.example.test")
+
+    [ -> { lookup }, -> { lookup.to_return(status: 403) } ].each do |answer|
+      answer.call
+      connection.update!(url: PAPERLESS_URL, upload_tag_id: 5, upload_tag_name: "sure")
+      assert connection.connect(url: "https://new.example.test", token: "new")
+      assert_equal [ nil, nil ], connection.reload.values_at(:upload_tag_id, :upload_tag_name)
+    end
+  end
+
   test "locks the connection before asking a new address about the linked documents" do
     connection = connect_paperless(@family)
     link_documents(7 => "%PDF-1.4 first")
@@ -81,6 +106,16 @@ class PaperlessConnectionTest < ActiveSupport::TestCase
     ActiveSupport::Notifications.subscribed(note_lock, "sql.active_record") do
       assert connection.connect(url: "https://new.example.test", token: "new")
     end
+  end
+
+  test "an unfinished upload doesn't stand in the way of a new address" do
+    connection = connect_paperless(@family)
+    connection.update!(save_new_statements: true)
+    file = uploaded_file(filename: "a.csv", content_type: "text/csv", content: "a,b\n1,2\n")
+    AccountStatement.create_from_upload!(family: @family, account: nil, file:, uploader: users(:family_admin))
+    stub_check("https://new.example.test")
+
+    assert connection.connect(url: "https://new.example.test", token: "new")
   end
 
   test "rejects an address that isn't a plain web address" do
