@@ -8,7 +8,7 @@ class PaperlessLinkTest < ActiveSupport::TestCase
     @admin = users(:family_admin)
     @family = @admin.family
     @account = accounts(:depository)
-    connect_paperless(@family)
+    @connection = connect_paperless(@family)
   end
 
   test "adding a document keeps the file in Paperless and reads the details an upload gives" do
@@ -25,32 +25,67 @@ class PaperlessLinkTest < ActiveSupport::TestCase
     assert_equal csv, statement.document_source.download
   end
 
-  test "refuses a document already added, and a file already uploaded" do
-    stub_paperless_document(7, file: "%PDF-1.4 same")
+  test "refuses a document already added" do
+    stub_paperless_document(7)
     first = add(7)
-    assert_equal first, assert_raises(AccountStatement::DuplicateUploadError) { add(7) }.statement
 
-    stub_paperless_document(8, file: "%PDF-1.4 same")
+    assert_equal first, assert_raises(AccountStatement::DuplicateUploadError) { add(7) }.statement
+  end
+
+  test "refuses a document whose file is in the vault already" do
+    [ 7, 8 ].each { stub_paperless_document(_1, file: "%PDF-1.4 same") }
+    first = add(7)
+
     assert_equal first, assert_raises(AccountStatement::DuplicateUploadError) { add(8) }.statement
   end
 
-  test "refuses a file the vault doesn't take, or one over the limit before downloading it" do
+  test "refuses a file the vault doesn't take" do
     stub_paperless_document(7, file: "hello", filename: "note.txt", content_type: "text/plain")
     assert_raises(AccountStatement::InvalidUploadError) { add(7) }
+  end
 
+  test "refuses a file over the limit before downloading it" do
     stub_request(:get, "#{PAPERLESS_URL}/api/documents/8/metadata/")
       .to_return(paperless_json(original_size: AccountStatement::MAX_FILE_SIZE + 1, original_filename: "big.pdf"))
     assert_raises(Provider::Paperless::FileTooLarge) { add(8) }
     assert_not_requested :get, /documents\/8\/download/
   end
 
-  test "a statement still needs a file or a link" do
-    stub_paperless_document(7)
-    statement = add(7)
-    assert statement.valid?
+  test "a new statement needs a file or a link" do
+    statement = @family.account_statements.build(filename: "a.pdf")
 
-    statement.paperless_link.destroy!
-    assert_not statement.reload.valid?
+    assert_not statement.valid?
+    assert statement.errors.added?(:original_file, :blank)
+  end
+
+  test "a document deleted between Sure's two requests shows as missing" do
+    stub_paperless_document(7)
+    link = add(7).paperless_link
+    stub_request(:get, "#{PAPERLESS_URL}/api/documents/7/download/").with(query: { original: "true" }).to_return(status: 404)
+
+    assert_raises(Provider::Paperless::NotFound) { link.download }
+    assert_equal "missing", link.reload.file_status
+  end
+
+  test "a statement that moved household still opens from the first one's Paperless, or shows as missing" do
+    stub_paperless_document(7, file: "%PDF-1.4 moved")
+    statement = moved_statement
+    assert_equal "%PDF-1.4 moved", statement.document_source.download
+
+    stub_request(:get, "#{PAPERLESS_URL}/api/documents/7/").to_return(status: 404)
+    assert_raises(Provider::Paperless::NotFound) { statement.document_source.download }
+    assert_equal "missing", statement.reload.file_status
+  end
+
+  test "a moved statement keeps its details, and can be edited or deleted, when the first household is deleted" do
+    stub_paperless_document(7)
+    statement = moved_statement
+    @connection.destroy!
+    statement = AccountStatement.find(statement.id)
+
+    assert_equal "missing", statement.file_status
+    assert statement.update(institution_name_hint: "Bank")
+    assert statement.destroy
   end
 
   test "a removed document shows as missing until it's back; an outage changes nothing" do
@@ -124,5 +159,9 @@ class PaperlessLinkTest < ActiveSupport::TestCase
   end
 
   private
+    def moved_statement
+      add(7).tap { _1.update_columns(family_id: families(:empty).id) }.then { AccountStatement.find(_1.id) }
+    end
+
     def add(id, account: nil) = AccountStatement.create_from_paperless!(family: @family, account:, document_id: id, uploader: @admin)
 end

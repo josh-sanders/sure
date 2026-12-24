@@ -65,9 +65,12 @@ class PaperlessDocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_not_requested :any, /paperless/
   end
 
-  test "without a connection the dialog says so and the vault offers no button" do
+  test "without a connection the dialog says so" do
     get paperless_documents_url
     assert_includes response.body, ERB::Util.h(I18n.t("paperless.errors.not_connected"))
+  end
+
+  test "the vault offers Paperless only to a connected family" do
     get account_statements_url
     assert_select "a[href^='#{paperless_documents_path}']", 0
 
@@ -76,12 +79,15 @@ class PaperlessDocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href^='#{paperless_documents_path}']", 1
   end
 
-  test "opens a PDF in the browser and downloads anything else" do
+  test "opens a PDF in the browser" do
     connect_paperless(@family)
     get file_account_statement_url(add(1), disposition: "inline")
     assert_equal [ "%PDF-1.4 fake 1", "application/pdf", "nosniff" ], [ response.body, response.media_type, response.headers["X-Content-Type-Options"] ]
     assert_match(/\Ainline/, response.headers["Content-Disposition"])
+  end
 
+  test "downloads anything but a PDF, whatever was asked for" do
+    connect_paperless(@family)
     stub_paperless_document(2, file: "date,amount\n2024-01-01,1\n", filename: "a.csv", content_type: "text/csv")
     get file_account_statement_url(add(2, stub: false), disposition: "inline")
     assert_match(/\Aattachment/, response.headers["Content-Disposition"])
@@ -95,6 +101,17 @@ class PaperlessDocumentsControllerTest < ActionDispatch::IntegrationTest
     get file_account_statement_url(statement)
     assert_response :not_found
     assert_not_requested :get, "#{PAPERLESS_URL}/api/documents/1/"
+  end
+
+  test "a statement whose file is gone for good still leads to its page" do
+    connect_paperless(@family)
+    statement = add(1, account: @account)
+    PaperlessConnection.find_by!(family: @family).destroy!
+
+    get account_url(@account, tab: "statements")
+    assert_select "##{ActionView::RecordIdentifier.dom_id(statement)} a[href='#{account_statement_path(statement)}']", text: statement.filename
+    get account_statement_url(statement)
+    assert_response :success
   end
 
   test "lists show a missing file without asking Paperless" do

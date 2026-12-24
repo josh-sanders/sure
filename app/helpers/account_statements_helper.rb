@@ -102,7 +102,7 @@ module AccountStatementsHelper
   # Says so when the last try found the file gone from Paperless, or Paperless out of reach.
   def account_statement_file_status(statement)
     status = statement.file_status
-    return if status.nil? || status == "available"
+    return if status == "available"
 
     render DS::Pill.new(label: t("account_statements.file_status.#{status}"), tone: :warning, marker: false,
                         title: t("account_statements.file_status.#{status}_hint"))

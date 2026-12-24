@@ -9,16 +9,19 @@ class PaperlessLink < ApplicationRecord
   enum :status, { ready: "ready", missing: "missing" }, validate: true, default: "ready"
 
   validates :document_id, presence: true, uniqueness: { scope: :paperless_connection_id }
-  validate :connection_belongs_to_family
+  # A statement moves with its account when someone changes household; its file stays where it is.
+  validate :connection_belongs_to_family, on: :create
 
   # Asks for the document first: a trashed document's file still downloads.
   def download
-    document
-    paperless_connection.with_client { _1.download(document_id, max_bytes: AccountStatement::MAX_FILE_SIZE) }
+    read do |client|
+      client.document(document_id)
+      client.download(document_id, max_bytes: AccountStatement::MAX_FILE_SIZE)
+    end
   end
 
   # The text Paperless read, by OCR for a scan.
-  def text = document.content
+  def text = read { _1.document(document_id).content }
 
   # What a list can say without asking Paperless.
   def file_status
@@ -28,8 +31,8 @@ class PaperlessLink < ApplicationRecord
   end
 
   private
-    def document
-      paperless_connection.with_client { _1.document(document_id) }.tap { ready! unless ready? }
+    def read(&)
+      paperless_connection.with_client(&).tap { ready! unless ready? }
     rescue Provider::Paperless::NotFound, Provider::Paperless::Forbidden
       missing! unless missing?
       raise

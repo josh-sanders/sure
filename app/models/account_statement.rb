@@ -78,10 +78,12 @@ class AccountStatement < ApplicationRecord
   validate :period_order
   validate :currency_is_valid
   validate :filename_extension_matches_content_type
-  validate :original_file_attached
+  # On create only: a file kept in Paperless can go out of reach, and the statement's figures stay.
+  validate :original_file_attached, on: :create
   validate :original_file_constraints, if: -> { original_file.attached? }
 
   scope :ordered, -> { order(created_at: :desc) }
+  scope :with_file_in_sure, -> { where.associated(:original_file_attachment) }
   scope :with_file_location, -> { with_attached_original_file.includes(paperless_link: :paperless_connection) }
   # Statements with a known period first, newest period first. A period
   # counts as known only with both ends, as account_statement_period shows
@@ -129,7 +131,7 @@ class AccountStatement < ApplicationRecord
       linked = connection.paperless_links.find_by(document_id:)
       raise DuplicateUploadError, linked.account_statement if linked
 
-      file = PaperlessFile.fetch(connection, document_id)
+      file = connection.with_client { _1.file(document_id, max_bytes: MAX_FILE_SIZE) }
       create_from_prepared_upload!(family:, account:, prepared_upload: prepare_upload!(file), uploader:,
                                    paperless_link: PaperlessLink.new(paperless_connection: connection, document_id:))
     end
@@ -292,7 +294,11 @@ class AccountStatement < ApplicationRecord
   def document_source = original_file.attached? ? original_file : paperless_link
 
   # available, missing or unavailable, as last seen: never asks Paperless.
-  def file_status = original_file.attached? ? "available" : paperless_link&.file_status
+  def file_status
+    return "available" if original_file.attached?
+
+    paperless_link&.file_status || "missing"
+  end
 
   def stored_in_paperless? = !original_file.attached? && paperless_link.present?
 

@@ -100,6 +100,6 @@ A filter that is present must be valid: a malformed `account_id`, an unknown `re
 }
 ```
 
-`storage` says where the file is: `sure`, or `paperless` for the family's own [Paperless-ngx server](../hosting/paperless.md). `file_status` is `available`, `missing` (Paperless no longer has the document, or no longer shows it to Sure) or `unavailable` (Paperless couldn't be reached), as Sure last saw it.
+`storage` says where the file is: `sure`, or `paperless` for the family's own [Paperless-ngx server](../hosting/paperless.md). `file_status` is `available`, `missing` (Sure can no longer find the file, for example because it was deleted in Paperless) or `unavailable` (Paperless couldn't be reached), as Sure last saw it.
 
 Period, balances and hints are read from the document when possible and may be `null`. `suggested_account` and `match_confidence` are set for unlinked statements when the vault finds a likely account the caller can see.
