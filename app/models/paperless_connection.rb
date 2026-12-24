@@ -87,7 +87,8 @@ class PaperlessConnection < ApplicationRecord
     end
 
     # Document IDs mean something on one server only: at a new address, every linked document
-    # must still be its statement's file. Documents deleted from Paperless can't show either way.
+    # must still be its statement's file. Documents deleted from Paperless can't show either way,
+    # and one edited there since still has the statement's file as an earlier version.
     def holds_linked_documents?
       linked = paperless_links.joins(:account_statement).pluck(:document_id, "account_statements.content_sha256").to_h
       return true if linked.empty?

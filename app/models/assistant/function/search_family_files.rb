@@ -22,7 +22,8 @@ class Assistant::Function::SearchFamilyFiles < Assistant::Function
         Returns relevant excerpts from matching documents along with the source filename and
         a relevance score.
 
-        A result with an `account_statement_id` can be read in full with get_document_text.
+        A result with an `account_statement_id` can be read in full with get_document_text,
+        if the user is an admin or member.
         `files_in_sure` lists statements by name only: `listing` says whether they match the query
         or are just the most recent.
 
@@ -142,7 +143,7 @@ class Assistant::Function::SearchFamilyFiles < Assistant::Function
 
       { success: true, query:, result_count: results.size, results:,
         files_in_sure: (stored.slice(:search_mode, :listing, :results) if !searched && stored[:results].present?),
-        note: ("Documents stored in Sure couldn't be searched by their contents." if !searched && files_in_sure?) }.compact
+        note: ("Documents stored in Sure couldn't be searched by their contents." if !searched && (!stored[:success] || files_in_sure?)) }.compact
     rescue Provider::Paperless::Error => e
       stored.merge(paperless_note: "Paperless couldn't be searched, so its documents are missing here: #{e.message}")
     end

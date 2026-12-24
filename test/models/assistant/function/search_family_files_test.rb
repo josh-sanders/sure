@@ -389,7 +389,7 @@ class Assistant::Function::SearchFamilyFilesTest < ActiveSupport::TestCase
     assert_match(/Paperless couldn't be searched/, result[:paperless_note])
   end
 
-  test "a failing vector store keeps Paperless's results" do
+  test "a failing vector store keeps Paperless's results, and says so" do
     connect_paperless(@user.family)
     @user.family.update!(vector_store_id: "vs_test123")
     adapter = mock("vector_store_adapter")
@@ -397,7 +397,10 @@ class Assistant::Function::SearchFamilyFilesTest < ActiveSupport::TestCase
     VectorStore::Registry.stubs(:adapter).returns(adapter)
     stub_paperless_search("rent", paperless_document(1, content: "rent 100"))
 
-    assert_equal [ "rent 100" ], @function.call("query" => "rent")[:results].pluck(:content)
+    result = @function.call("query" => "rent")
+
+    assert_equal [ "rent 100" ], result[:results].pluck(:content)
+    assert_match(/stored in Sure couldn't be searched/, result[:note])
   end
 
   test "a disconnected Paperless is never asked, and the answer is as without one" do
