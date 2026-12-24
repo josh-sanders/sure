@@ -126,6 +126,19 @@ class PaperlessLink::UploadTest < ActiveSupport::TestCase
     end
   end
 
+  test "a job that fails before sending leaves another job's upload alone" do
+    statement = upload_statement
+    stub_request(:get, "#{PAPERLESS_URL}/api/documents/").with(query: hash_including("checksum__iexact" => /\A\h{64}\z/)).to_return do
+      assert PaperlessLink.find_by!(account_statement: statement).claim_sending
+      { status: 401 }
+    end
+    advance(statement)
+
+    link = statement.paperless_link.reload
+    assert link.pending?
+    assert link.submitted_at
+  end
+
   test "a late job can't undo a finished upload" do
     statement = submitted_statement
     late = PaperlessLink.find_by!(account_statement: statement)

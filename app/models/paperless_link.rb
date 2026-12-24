@@ -31,9 +31,11 @@ class PaperlessLink < ApplicationRecord
     claimed
   end
 
-  # reason: a key of paperless.errors. Does nothing when another job finished the upload meanwhile.
+  # reason: a key of paperless.errors. Does nothing when another job finished the upload meanwhile,
+  # or started sending it.
   def fail!(reason)
-    return unless reload.with_lock { pending? && update!(status: "failed", error: reason, task_id: nil, submitted_at: nil) }
+    known_submission = submitted_at_in_database
+    return unless reload.with_lock { pending? && submitted_at == known_submission && update!(status: "failed", error: reason, task_id: nil, submitted_at: nil) }
 
     account_statement.index_in_vector_store_later
     DebugLogEntry.capture(category: "documents", level: "warn", message: "Saving a statement to Paperless failed: #{reason}",
