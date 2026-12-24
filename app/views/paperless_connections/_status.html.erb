@@ -1,0 +1,27 @@
+<%# locals: (connection:) %>
+<% if connection.token_in_database.blank? %>
+  <%= render DS::Alert.new(message: t(".disconnected"), variant: :warning) %>
+<% else %>
+  <% if connection.last_error? %>
+    <%= render DS::Alert.new(message: connection.last_error_message, variant: :error) %>
+  <% end %>
+  <% if connection.superuser? %>
+    <%= render DS::Alert.new(message: t(".superuser"), variant: :warning) %>
+  <% end %>
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <p class="text-sm font-medium text-primary"><%= t(".documents", count: connection.document_count.to_i) %></p>
+      <p class="text-xs text-secondary"><%= t(".checked", time: time_ago_in_words(connection.verified_at)) if connection.verified_at %></p>
+    </div>
+    <div class="flex items-center gap-2">
+      <%= render DS::Button.new(text: t(".test"), variant: "secondary", href: test_paperless_connection_path, method: :post) %>
+      <%= render DS::Button.new(
+        text: t(".disconnect"),
+        variant: "outline_destructive",
+        href: paperless_connection_path,
+        method: :delete,
+        confirm: CustomConfirm.new(title: t(".disconnect_title"), body: t(".disconnect_body"), btn_text: t(".disconnect"))
+      ) %>
+    </div>
+  </div>
+<% end %>

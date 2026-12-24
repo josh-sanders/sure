@@ -1,0 +1,12 @@
+<%# locals: (account: nil) %>
+<% if Current.family.paperless_connection&.connected? %>
+  <%= render DS::Link.new(
+    text: t("account_statements.form.add_from_paperless"),
+    variant: "outline",
+    size: "sm",
+    icon: "file-search",
+    href: paperless_documents_path(account_id: account&.id),
+    frame: :modal,
+    class: "mt-3"
+  ) %>
+<% end %>

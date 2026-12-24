@@ -1,6 +1,7 @@
 class AccountStatement
   # Reads a stored statement's text, page by page, for get_document_text: a tool client can't
-  # reach the file itself, which Active Storage serves only to a signed-in browser.
+  # reach the file itself, which Active Storage serves only to a signed-in browser. For a file in
+  # Paperless it's the text Paperless read, scans included.
   #
   # PDFs are read through DocumentFile::TextLayer, with no AI call. A scan has no text, which is
   # reported with the way PDF import could read it on this install (images, OCR or nothing), so
@@ -21,6 +22,7 @@ class AccountStatement
     end
 
     def extract
+      return extract_from_paperless if @statement.stored_in_paperless?
       return unsupported("The file is no longer attached.") unless @statement.original_file.attached?
 
       content = @statement.original_file.download
@@ -36,6 +38,16 @@ class AccountStatement
     end
 
     private
+      # Paperless doesn't mark where pages end, so the whole text is one page.
+      def extract_from_paperless
+        text = encode(@statement.paperless_link.text)
+        return unsupported("Paperless has no text for this document.") if text.empty?
+
+        Result.new(pages: [ text ], page_count: 1, extractable: true, note: nil)
+      rescue Provider::Paperless::Error => e
+        unsupported(e.message)
+      end
+
       def extract_pdf(content)
         pages = DocumentFile::TextLayer.pages(content).map { |text| encode(text) }
 

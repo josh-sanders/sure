@@ -47,6 +47,7 @@ class Family < ApplicationRecord
   has_many :import_source_mappings, dependent: :destroy
   has_many :family_exports, dependent: :destroy
   has_many :account_statements, dependent: :destroy
+  has_one :paperless_connection, dependent: :destroy
 
   has_many :entries, through: :accounts
   has_many :transactions, through: :accounts

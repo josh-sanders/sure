@@ -88,4 +88,23 @@ module AccountStatementsHelper
       "file-spreadsheet"
     end
   end
+
+  # Where the statement's file opens, or nil when there is none. A file in Paperless comes through
+  # Sure, outside Turbo, which would fetch it a second time.
+  def account_statement_file_link(statement, disposition:, **options, &block)
+    if statement.original_file.attached?
+      link_to rails_blob_path(statement.original_file, disposition:), **options, &block
+    elsif statement.paperless_link
+      link_to file_account_statement_path(statement, disposition:), **options.deep_merge(data: { turbo: false }), &block
+    end
+  end
+
+  # Says so when the last try found the file gone from Paperless, or Paperless out of reach.
+  def account_statement_file_status(statement)
+    status = statement.file_status
+    return if status == "available"
+
+    render DS::Pill.new(label: t("account_statements.file_status.#{status}"), tone: :warning, marker: false,
+                        title: t("account_statements.file_status.#{status}_hint"))
+  end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -2002,6 +2002,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
     t.index ["page_key"], name: "index_page_cache_entries_on_page_key", unique: true
   end
 
+  create_table "paperless_connections", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "document_count"
+    t.uuid "family_id", null: false
+    t.string "last_error"
+    t.boolean "superuser", default: false, null: false
+    t.text "token"
+    t.datetime "updated_at", null: false
+    t.string "url", null: false
+    t.datetime "verified_at"
+    t.index ["family_id"], name: "index_paperless_connections_on_family_id", unique: true
+  end
+
+  create_table "paperless_links", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "account_statement_id", null: false
+    t.datetime "created_at", null: false
+    t.bigint "document_id", null: false
+    t.uuid "paperless_connection_id", null: false
+    t.string "status", default: "ready", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_statement_id"], name: "index_paperless_links_on_account_statement_id", unique: true
+    t.index ["paperless_connection_id", "document_id"], name: "index_paperless_links_on_connection_and_document", unique: true
+  end
+
   create_table "plaid_accounts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.decimal "available_balance", precision: 19, scale: 4
     t.datetime "created_at", null: false
@@ -3486,6 +3510,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
   add_foreign_key "onchain_wallet_accounts", "onchain_wallet_items"
   add_foreign_key "onchain_wallet_items", "families"
   add_foreign_key "page_cache_entries", "families", on_delete: :cascade
+  add_foreign_key "paperless_connections", "families"
+  add_foreign_key "paperless_links", "account_statements", on_delete: :cascade
+  add_foreign_key "paperless_links", "paperless_connections"
   add_foreign_key "plaid_accounts", "plaid_items"
   add_foreign_key "plaid_items", "families"
   add_foreign_key "plaid_items", "users", column: "owner_id", on_delete: :nullify

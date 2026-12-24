@@ -339,6 +339,19 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert import.importing?, "claimed until the job reads it again"
   end
 
+  test "reading again says why the file can't be read, and keeps the current reading" do
+    use_ai_routes
+    import = imports(:pdf_with_rows)
+    PdfImport.any_instance.stubs(:pdf_uploaded?).returns(true)
+    PdfImport.any_instance.stubs(:pdf_reading).raises(DocumentFile::Error.new("Paperless couldn't be reached.", code: :unreadable))
+
+    assert_no_enqueued_jobs(only: ProcessPdfJob) { post reread_import_url(import), params: { import: { read_as: "text" } } }
+
+    assert_redirected_to import_url(import)
+    assert_equal "Paperless couldn't be reached.", flash[:alert]
+    assert_nil import.reload.read_as
+  end
+
   test "reading again needs extract_pdf" do
     use_no_ai
     import = imports(:pdf_with_rows)

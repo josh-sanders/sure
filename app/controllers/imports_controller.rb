@@ -84,6 +84,9 @@ class ImportsController < ApplicationController
     else
       redirect_to import_path(@import), alert: t("imports.pdf_import.reread.not_allowed")
     end
+  rescue DocumentFile::Error => e
+    # The file is in Paperless and can't be read right now. The current reading stays.
+    redirect_to import_path(@import), alert: e.message
   end
 
   def cancel

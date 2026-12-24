@@ -176,6 +176,8 @@ components:
       - content_type
       - byte_size
       - content_sha256
+      - storage
+      - file_status
       - review_status
       - created_at
       - updated_at
@@ -194,6 +196,21 @@ components:
           type: string
           description: SHA-256 of the file (lowercase hex); the vault stores each
             file once per family
+        storage:
+          type: string
+          enum:
+          - sure
+          - paperless
+          description: 'Where the file is: in Sure, or in the family''s Paperless-ngx
+            server'
+        file_status:
+          type: string
+          enum:
+          - available
+          - missing
+          - unavailable
+          description: 'As last seen. missing: Paperless no longer has the document,
+            or no longer shows it to Sure. unavailable: Paperless could not be reached'
         review_status:
           type: string
           enum:

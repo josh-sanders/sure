@@ -1,0 +1,32 @@
+<%# locals: (connection:) %>
+<div id="paperless_connection" class="space-y-4">
+  <%= settings_section title: t(".title"), subtitle: t(".description") do %>
+    <% if connection.persisted? %>
+      <%= render "paperless_connections/status", connection: connection %>
+    <% end %>
+
+    <% if connection.errors.any? %>
+      <%= render DS::Alert.new(message: connection.errors.full_messages.to_sentence, variant: :error, live: :alert) %>
+    <% end %>
+
+    <%= styled_form_with model: connection, url: paperless_connection_path, method: :patch, class: "space-y-3" do |form| %>
+      <%= form.url_field :url, label: t(".url_label"), placeholder: "https://paperless.example.com", required: true %>
+      <%= form.password_field :token,
+                              label: t(".token_label"),
+                              value: nil,
+                              autocomplete: "off",
+                              required: !connection.connected?,
+                              placeholder: (t(".token_saved") if connection.token_in_database.present?) %>
+      <p class="text-xs text-secondary"><%= t(".token_hint") %></p>
+      <%= form.submit connection.token_in_database.present? ? t(".save") : t(".connect") %>
+    <% end %>
+
+    <h3 class="text-sm font-medium text-primary"><%= t(".how_it_works") %></h3>
+    <ul class="list-disc space-y-2 pl-5 text-sm text-secondary">
+      <li><%= t(".how_access") %></li>
+      <li><%= t(".how_owner") %></li>
+      <li><%= t(".how_assistant") %></li>
+      <li><%= t(".how_version", version: Provider::Paperless::API_VERSION) %></li>
+    </ul>
+  <% end %>
+</div>

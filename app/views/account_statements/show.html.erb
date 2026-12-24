@@ -11,18 +11,17 @@
           </div>
           <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-secondary">
             <%= account_statement_status_badge(@statement) %>
+            <%= account_statement_file_status(@statement) %>
             <span><%= number_to_human_size(@statement.byte_size) %></span>
             <span><%= @statement.content_type %></span>
           </div>
         </div>
 
         <div class="flex items-center gap-3">
-          <% if @statement.original_file.attached? %>
-            <%= link_to rails_blob_path(@statement.original_file, disposition: "attachment"),
-                        class: "inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary-hover" do %>
-              <%= icon("download", size: "sm") %>
-              <%= t(".download") %>
-            <% end %>
+          <%= account_statement_file_link(@statement, disposition: "attachment",
+                                          class: "inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary-hover") do %>
+            <%= icon("download", size: "sm") %>
+            <%= t(".download") %>
           <% end %>
           <% if @can_manage_statement %>
             <%= button_to account_statement_path(@statement),

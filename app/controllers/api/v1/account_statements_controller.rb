@@ -12,7 +12,7 @@ class Api::V1::AccountStatementsController < Api::V1::BaseController
   helper_method :accessible_account_ids
 
   def index
-    statements = @search.account_statements_scope.includes(:account, :suggested_account).ordered
+    statements = @search.account_statements_scope.with_file_location.includes(:account, :suggested_account).ordered
     @per_page = safe_per_page_param
     @pagy, @statements = pagy(statements, page: safe_page_param, limit: @per_page)
 
@@ -73,6 +73,7 @@ class Api::V1::AccountStatementsController < Api::V1::BaseController
       raise ActiveRecord::RecordNotFound unless valid_uuid?(params[:id])
 
       @statement = family.account_statements
+        .with_file_location
         .includes(:account, :suggested_account)
         .find(params[:id])
 

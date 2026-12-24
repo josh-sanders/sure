@@ -128,10 +128,11 @@ class ProcessPdfJob < ApplicationJob
     # queue in no fixed order: both check for the copy under the statement's row lock. Unlike a
     # vault upload, no user's AI switch is checked: starting a PDF import is asking for AI, and the
     # search copy is part of it. Who finds a copy follows its statement (FamilyDocument.readable_by),
-    # so an import from before statements existed, which has none, gets no copy.
+    # so an import from before statements existed, which has none, gets no copy. A file in Paperless
+    # is searched there.
     def upload_to_vector_store(pdf_import, family:, document_type:)
       statement = pdf_import.account_statement
-      return if statement.nil? || !Ai.available?(:embed, family:)
+      return if statement.nil? || statement.stored_in_paperless? || !Ai.available?(:embed, family:)
 
       statement.with_lock { upload_document(pdf_import, family, document_type, statement) }
     end

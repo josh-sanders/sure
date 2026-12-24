@@ -1,0 +1,46 @@
+<%= turbo_frame_tag "modal" do %>
+  <%= render DS::Dialog.new do |dialog| %>
+    <% dialog.with_header(title: t(".title"), subtitle: @account ? t(".for_account", account: @account.name) : t(".for_inbox")) %>
+    <% dialog.with_body do %>
+      <div class="space-y-4">
+        <%= form_with url: paperless_documents_path, method: :get, class: "flex items-center gap-2" do %>
+          <%= hidden_field_tag :account_id, @account.id, id: nil if @account %>
+          <%= render DS::SearchInput.new(name: "q", value: @query, placeholder: t(".search_placeholder"), class: "grow", autofocus: true) %>
+          <%= render DS::Button.new(text: t(".search"), variant: "secondary", type: "submit") %>
+        <% end %>
+
+        <% if @error %>
+          <%= render DS::Alert.new(message: @error, variant: :error, live: :alert) %>
+        <% elsif @documents.empty? %>
+          <p class="py-8 text-center text-sm text-secondary"><%= t(".empty") %></p>
+        <% else %>
+          <ul class="max-h-96 divide-y divide-subdued overflow-y-auto">
+            <% @documents.each do |document, statement| %>
+              <li class="flex items-center justify-between gap-3 py-3">
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-medium text-primary"><%= document.title.presence || document.filename %></p>
+                  <p class="truncate text-xs text-secondary"><%= safe_join([ (l(document.created_on, format: :long) if document.created_on), document.filename.presence ].compact, " · ") %></p>
+                </div>
+                <% if statement %>
+                  <%= render DS::Pill.new(label: t(".added"), tone: :neutral, marker: false) %>
+                <% elsif AccountStatement.allowed_content_types_for_filename(document.filename).empty? %>
+                  <%= render DS::Pill.new(label: t(".unsupported"), tone: :neutral, marker: false) %>
+                <% else %>
+                  <%= render DS::Button.new(
+                    text: t(".add"),
+                    variant: "outline",
+                    size: "sm",
+                    href: paperless_documents_path,
+                    params: { document_id: document.id, account_id: @account&.id }.compact,
+                    aria: { label: t(".add_document", title: document.title) },
+                    form: { data: { turbo_frame: "_top" } }
+                  ) %>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

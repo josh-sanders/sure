@@ -42,9 +42,11 @@ class AccountStatement < ApplicationRecord
   has_many :imports, dependent: :restrict_with_error
   has_many :pdf_imports, -> { where(type: "PdfImport").ordered }, class_name: "PdfImport"
   has_one_attached :original_file, dependent: :purge_later
+  # Set when the file is in the family's Paperless instead of attached here.
+  has_one :paperless_link, dependent: :destroy, validate: true
 
-  # Every statement gets a search copy (a FamilyDocument), whichever way it was uploaded: the
-  # web vault, the MCP tool or PDF import. The copy follows the statement's account, keyed on the
+  # Every statement whose file is in Sure gets a search copy (a FamilyDocument), whichever way it
+  # was uploaded: the web vault, the MCP tool or PDF import. The copy follows the statement's account, keyed on the
   # attribute so every writer is covered, and goes when the statement does.
   after_create_commit :index_in_vector_store_later
   after_save :note_account_link_change
@@ -76,10 +78,13 @@ class AccountStatement < ApplicationRecord
   validate :period_order
   validate :currency_is_valid
   validate :filename_extension_matches_content_type
-  validate :original_file_attached
+  # On create only: a file kept in Paperless can go out of reach, and the statement's figures stay.
+  validate :original_file_attached, on: :create
   validate :original_file_constraints, if: -> { original_file.attached? }
 
   scope :ordered, -> { order(created_at: :desc) }
+  scope :with_file_in_sure, -> { where.associated(:original_file_attachment) }
+  scope :with_file_location, -> { with_attached_original_file.includes(paperless_link: :paperless_connection) }
   # Statements with a known period first, newest period first. A period
   # counts as known only with both ends, as account_statement_period shows
   # it; the rest follow in upload order, which also breaks ties.
@@ -119,8 +124,20 @@ class AccountStatement < ApplicationRecord
       create_from_prepared_upload!(family:, account:, prepared_upload:, uploader:)
     end
 
+    # Adds a document from the family's Paperless. Its file is read once, for the same checks and
+    # details an upload gets, and stays in Paperless.
+    def create_from_paperless!(family:, account:, document_id:, uploader:)
+      connection = family.paperless_connection or raise Provider::Paperless::NotConnected
+      linked = connection.paperless_links.find_by(document_id:)
+      raise DuplicateUploadError, linked.account_statement if linked
+
+      file = connection.with_client { _1.file(document_id, max_bytes: MAX_FILE_SIZE) }
+      create_from_prepared_upload!(family:, account:, prepared_upload: prepare_upload!(file), uploader:,
+                                   paperless_link: PaperlessLink.new(paperless_connection: connection, document_id:))
+    end
+
     # Without an uploader the statement gets no search copy until a PDF import reads it.
-    def create_from_prepared_upload!(family:, account:, prepared_upload:, uploader: nil)
+    def create_from_prepared_upload!(family:, account:, prepared_upload:, uploader: nil, paperless_link: nil)
       statement = nil
       duplicate = duplicate_for(family, prepared_upload)
       raise DuplicateUploadError, duplicate if duplicate
@@ -139,11 +156,15 @@ class AccountStatement < ApplicationRecord
         currency: account&.currency || family.currency
       )
 
-      statement.original_file.attach(
-        io: StringIO.new(prepared_upload.content),
-        filename: prepared_upload.filename,
-        content_type: prepared_upload.content_type
-      )
+      if paperless_link
+        statement.paperless_link = paperless_link
+      else
+        statement.original_file.attach(
+          io: StringIO.new(prepared_upload.content),
+          filename: prepared_upload.filename,
+          content_type: prepared_upload.content_type
+        )
+      end
 
       MetadataDetector.new(statement, content: prepared_upload.content).apply
       statement.assign_account_match unless account.present?
@@ -268,6 +289,18 @@ class AccountStatement < ApplicationRecord
       legacy_scope.find_by(checksum: prepared_upload.checksum)
     end
   end
+
+  # Where the file is, or nil: both answer `download`.
+  def document_source = original_file.attached? ? original_file : paperless_link
+
+  # available, missing or unavailable, as last seen: never asks Paperless.
+  def file_status
+    return "available" if original_file.attached?
+
+    paperless_link&.file_status || "missing"
+  end
+
+  def stored_in_paperless? = !original_file.attached? && paperless_link.present?
 
   def viewable_by?(user)
     return false unless user&.family_id == family_id
@@ -581,7 +614,7 @@ class AccountStatement < ApplicationRecord
     end
 
     def index_in_vector_store_later
-      return unless uploader && family.embedding_allowed_for?(uploader)
+      return unless original_file.attached? && uploader && family.embedding_allowed_for?(uploader)
 
       IndexAccountStatementJob.perform_later(id)
     end
@@ -671,6 +704,6 @@ class AccountStatement < ApplicationRecord
     end
 
     def original_file_attached
-      errors.add(:original_file, :blank) unless original_file.attached?
+      errors.add(:original_file, :blank) unless document_source
     end
 end

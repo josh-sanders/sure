@@ -782,8 +782,14 @@ Rails.application.routes.draw do
     resource :sharing, only: [ :show, :update ], controller: "account_sharings"
   end
 
+  resource :paperless_connection, only: %i[update destroy] do
+    post :test
+  end
+  resources :paperless_documents, only: %i[index create]
+
   resources :account_statements, only: %i[index show create update destroy] do
     member do
+      get :file
       patch :link
       patch :unlink
       patch :reject

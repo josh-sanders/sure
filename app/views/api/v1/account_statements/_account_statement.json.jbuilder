@@ -5,6 +5,8 @@ json.filename account_statement.filename
 json.content_type account_statement.content_type
 json.byte_size account_statement.byte_size
 json.content_sha256 account_statement.content_sha256
+json.storage account_statement.stored_in_paperless? ? "paperless" : "sure"
+json.file_status account_statement.file_status
 json.review_status account_statement.review_status
 json.period_start_on account_statement.period_start_on&.iso8601
 json.period_end_on account_statement.period_end_on&.iso8601

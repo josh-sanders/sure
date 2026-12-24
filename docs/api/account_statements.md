@@ -80,6 +80,8 @@ A filter that is present must be valid: a malformed `account_id`, an unknown `re
     "content_type": "application/pdf",
     "byte_size": 182734,
     "content_sha256": "9f2c...",
+    "storage": "sure",
+    "file_status": "available",
     "review_status": "linked",
     "period_start_on": "2026-03-01",
     "period_end_on": "2026-03-31",
@@ -97,5 +99,7 @@ A filter that is present must be valid: a malformed `account_id`, an unknown `re
   "meta": { "duplicate": false }
 }
 ```
+
+`storage` says where the file is: `sure`, or `paperless` for the family's own [Paperless-ngx server](../hosting/paperless.md). `file_status` is `available`, `missing` (Sure can no longer find the file, for example because it was deleted in Paperless) or `unavailable` (Paperless couldn't be reached), as Sure last saw it.
 
 Period, balances and hints are read from the document when possible and may be `null`. `suggested_account` and `match_confidence` are set for unlinked statements when the vault finds a likely account the caller can see.
