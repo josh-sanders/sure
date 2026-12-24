@@ -75,6 +75,24 @@ class PaperlessConnection::TrashTest < ActiveSupport::TestCase
     assert_raises(PaperlessLink::StillUploading) { statement.remove }
   end
 
+  test "a statement whose sent upload stalled can't be removed until trying again settles it" do
+    statement = add(7)
+    link = statement.paperless_link
+    link.update!(status: "pending", document_id: nil, task_id: "task-1", submitted_at: Time.current)
+    stub_request(:get, "#{PAPERLESS_URL}/api/tasks/").with(query: hash_including({}))
+      .to_return(paperless_json(count: 1, results: [ { status: "failure", related_document_ids: [] } ]))
+
+    travel 2.hours do
+      assert_raises(PaperlessLink::StillUploading) { statement.reload.remove }
+
+      assert link.reload.can_retry?
+      link.retry!
+      PaperlessLink::Upload.new(link).advance
+      assert link.reload.failed?
+      assert statement.reload.remove
+    end
+  end
+
   test "a statement can't be removed while its file is on the way to Paperless" do
     statement = add(7)
     statement.paperless_link.update!(status: "pending")

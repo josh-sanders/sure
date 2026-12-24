@@ -61,9 +61,9 @@ class PaperlessLink < ApplicationRecord
 
   def waiting? = pending? && error?
 
-  # A file that was sent may still be filed after an outage, so its statement must stay until then:
-  # without it, nothing tells who may see the document.
-  def uploading? = pending? && !stalled? && (submitted_at? || !waiting?)
+  # A file that was sent may be in Paperless already, even if Sure lost track of it, so its statement
+  # must stay: without it, nothing tells who may see the document. Trying again settles it.
+  def uploading? = pending? && (submitted_at? || (!waiting? && !stalled?))
 
   def can_retry? = failed? || stalled?
 

@@ -343,15 +343,20 @@ class PaperlessLink::UploadTest < ActiveSupport::TestCase
     assert_failed statement, "timed_out"
   end
 
-  test "an upload whose job was lost can be tried again, and no longer blocks deleting" do
+  test "an upload whose job was lost can be tried again" do
     link = submitted_statement.paperless_link
     assert_no_enqueued_jobs(only: PaperlessUploadJob) { link.retry! }
 
     travel 61.minutes do
-      assert_not link.uploading?
       assert_enqueued_with(job: PaperlessUploadJob) { link.retry! }
       assert_equal "task-1", link.reload.task_id
     end
+  end
+
+  test "an upload whose job was lost before sending no longer blocks deleting" do
+    statement = upload_statement
+
+    travel(61.minutes) { assert AccountStatement.find(statement.id).remove }
   end
 
   test "a statement that moved to another household is never sent to the first one's Paperless" do
