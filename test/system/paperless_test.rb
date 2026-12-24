@@ -1,7 +1,7 @@
 require "application_system_test_case"
 require Rails.root.join("test/support/paperless_test_helper").to_s
 
-class Settings::DocumentStorageTest < ApplicationSystemTestCase
+class PaperlessTest < ApplicationSystemTestCase
   include PaperlessTestHelper
 
   setup do
@@ -15,12 +15,12 @@ class Settings::DocumentStorageTest < ApplicationSystemTestCase
   end
 
   test "connects Paperless and adds a statement from it" do
-    visit settings_document_storage_path
-    fill_in I18n.t("settings.document_storages.show.url_label"), with: PAPERLESS_URL
-    fill_in I18n.t("settings.document_storages.show.token_label"), with: PAPERLESS_TOKEN
-    click_on I18n.t("settings.document_storages.show.connect")
+    visit account_statements_path
+    fill_in I18n.t("paperless_connections.paperless_connection.url_label"), with: PAPERLESS_URL
+    fill_in I18n.t("paperless_connections.paperless_connection.token_label"), with: PAPERLESS_TOKEN
+    click_on I18n.t("paperless_connections.paperless_connection.connect")
     assert_text "Sure can see 2 documents"
-    screenshots "settings"
+    screenshots "settings", at: "#paperless_connection"
 
     visit account_statements_path
     screenshots "vault"
@@ -39,11 +39,12 @@ class Settings::DocumentStorageTest < ApplicationSystemTestCase
 
   private
     # PAPERLESS_SCREENSHOTS=dir keeps desktop and phone pictures for a review.
-    def screenshots(name)
+    def screenshots(name, at: nil)
       return unless (dir = ENV["PAPERLESS_SCREENSHOTS"])
 
       { desktop: [ 1400, 1000 ], phone: [ 390, 844 ] }.each do |size, (width, height)|
         page.driver.browser.manage.window.resize_to(width, height)
+        page.execute_script("document.querySelector(arguments[0]).scrollIntoView()", at) if at
         sleep 0.4
         page.save_screenshot(File.join(dir, "#{name}-#{size}.png"))
       end

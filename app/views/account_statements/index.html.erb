@@ -171,3 +171,7 @@
     </div>
   </div>
 <% end %>
+
+<% if Current.user.admin? %>
+  <%= render "paperless_connections/paperless_connection", connection: Current.family.paperless_connection || PaperlessConnection.new(family: Current.family) %>
+<% end %>

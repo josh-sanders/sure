@@ -1,7 +1,7 @@
 require "test_helper"
 require Rails.root.join("test/support/paperless_test_helper").to_s
 
-class Settings::DocumentStoragesControllerTest < ActionDispatch::IntegrationTest
+class PaperlessConnectionsControllerTest < ActionDispatch::IntegrationTest
   include PaperlessTestHelper
 
   setup do
@@ -11,22 +11,25 @@ class Settings::DocumentStoragesControllerTest < ActionDispatch::IntegrationTest
     stub_paperless_dns
   end
 
-  test "only a family admin gets in" do
+  test "only a family admin sees the connection in the vault, or changes it" do
+    get account_statements_url
+    assert_select "#paperless_connection"
     sign_in users(:family_member)
 
-    get settings_document_storage_url
-    assert_redirected_to accounts_url
-    patch settings_document_storage_url, params: { paperless_connection: { url: PAPERLESS_URL, token: "x" } }
+    get account_statements_url
+    assert_response :success
+    assert_select "#paperless_connection", count: 0
+    patch paperless_connection_url, params: { paperless_connection: { url: PAPERLESS_URL, token: "x" } }
     assert_nil @family.reload.paperless_connection
   end
 
   test "connects, and never shows the token again" do
     stub_check
-    get settings_document_storage_url
+    get account_statements_url
     assert_response :success
 
-    patch settings_document_storage_url, params: { paperless_connection: { url: PAPERLESS_URL, token: PAPERLESS_TOKEN } }
-    assert_redirected_to settings_document_storage_url
+    patch paperless_connection_url, params: { paperless_connection: { url: PAPERLESS_URL, token: PAPERLESS_TOKEN } }
+    assert_redirected_to account_statements_url
     follow_redirect!
 
     assert_includes response.body, "Sure can see 3 documents"
@@ -36,7 +39,7 @@ class Settings::DocumentStoragesControllerTest < ActionDispatch::IntegrationTest
   test "shows why Paperless refused, without saving or repeating the token" do
     stub_request(:get, "#{PAPERLESS_URL}/api/documents/").with(query: hash_including({})).to_return(status: 302, headers: { "Location" => "/login" })
 
-    patch settings_document_storage_url, params: { paperless_connection: { url: PAPERLESS_URL, token: "secret-attempt" } }
+    patch paperless_connection_url, params: { paperless_connection: { url: PAPERLESS_URL, token: "secret-attempt" } }
 
     assert_response :unprocessable_entity
     assert_includes response.body, "no login page blocks API requests"
@@ -46,16 +49,16 @@ class Settings::DocumentStoragesControllerTest < ActionDispatch::IntegrationTest
 
   test "warns about a superuser's token" do
     connect_paperless(@family).update!(superuser: true)
-    get settings_document_storage_url
+    get account_statements_url
     assert_includes response.body, "belongs to a Paperless superuser"
   end
 
-  test "a failed test shows why, there and on the page" do
+  test "a failed test shows why, at once and on the page" do
     connect_paperless(@family)
     stub_request(:get, "#{PAPERLESS_URL}/api/documents/").with(query: hash_including({})).to_return(status: 503)
-    post test_settings_document_storage_url
-    assert_equal I18n.t("paperless.errors.unavailable"), flash[:alert]
-    get settings_document_storage_url
+    post test_paperless_connection_url
+    assert_select "turbo-stream[target=notification-tray]", text: /couldn.t be reached/
+    get account_statements_url
     assert_select "[class*=destructive]", text: /couldn.t be reached/
   end
 
@@ -63,16 +66,16 @@ class Settings::DocumentStoragesControllerTest < ActionDispatch::IntegrationTest
     connection = connect_paperless(@family)
     stub_check
 
-    post test_settings_document_storage_url
+    post test_paperless_connection_url
     assert_equal 3, connection.reload.document_count
   end
 
   test "disconnecting forgets the token" do
     connection = connect_paperless(@family)
 
-    delete settings_document_storage_url
+    delete paperless_connection_url
     assert_nil connection.reload.token
-    get settings_document_storage_url
+    get account_statements_url
     assert_response :success
   end
 

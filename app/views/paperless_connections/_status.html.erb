@@ -14,11 +14,11 @@
       <p class="text-xs text-secondary"><%= t(".checked", time: time_ago_in_words(connection.verified_at)) if connection.verified_at %></p>
     </div>
     <div class="flex items-center gap-2">
-      <%= render DS::Button.new(text: t(".test"), variant: "secondary", href: test_settings_document_storage_path, method: :post) %>
+      <%= render DS::Button.new(text: t(".test"), variant: "secondary", href: test_paperless_connection_path, method: :post) %>
       <%= render DS::Button.new(
         text: t(".disconnect"),
         variant: "outline_destructive",
-        href: settings_document_storage_path,
+        href: paperless_connection_path,
         method: :delete,
         confirm: CustomConfirm.new(title: t(".disconnect_title"), body: t(".disconnect_body"), btn_text: t(".disconnect"))
       ) %>

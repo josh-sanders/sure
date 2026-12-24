@@ -30,7 +30,6 @@ en:
       security_label: Security
       self_hosting_label: Self-Hosting
       sso_providers_label: SSO Providers
-      document_storage_label: Document storage
       statement_vault_label: Statement Vault
       system_health_label: System health
       tags_label: Tags

@@ -1,0 +1,34 @@
+---
+en:
+  paperless_connections:
+    destroy:
+      success: Paperless disconnected.
+    paperless_connection:
+      connect: Connect
+      description: Keep statements in your own Paperless-ngx server instead of storing them again in Sure. Sure keeps the account, period, balances and reconciliation. Receipts and other uploads stay in Sure's own file storage.
+      how_access: Sure can use every document its Paperless user can see. Create a separate, non-admin Paperless user for Sure and share only financial documents with it.
+      how_assistant: When the assistant searches or reads documents, matching text from Paperless goes to the AI model your household uses for chat, and stays in that chat's history.
+      how_it_works: What Sure can see
+      how_owner: Paperless shows documents without an owner to every user. Give each document an owner if Sure shouldn't see it.
+      how_version: Sure is built for and tested on Paperless API version %{version}, which needs Paperless-ngx 3.0 or later.
+      save: Save
+      title: Paperless-ngx
+      token_hint: In Paperless, sign in as Sure's user, open My Profile and copy the API auth token.
+      token_label: API token
+      token_saved: Saved. Leave blank to keep it.
+      url_label: Paperless address
+    status:
+      checked: Checked %{time} ago
+      disconnect: Disconnect
+      disconnect_body: Statements added from Paperless stay in Sure, but their files won't open until you connect again. Nothing changes in Paperless.
+      disconnect_title: Disconnect Paperless?
+      disconnected: Paperless is disconnected. Enter the API token to connect again.
+      documents:
+        one: Connected. Sure can see 1 document.
+        other: Connected. Sure can see %{count} documents.
+      superuser: This token belongs to a Paperless superuser, so Sure can see every document. Use a separate, non-admin user instead.
+      test: Test connection
+    test:
+      success: Paperless is working.
+    update:
+      success: Paperless connected.

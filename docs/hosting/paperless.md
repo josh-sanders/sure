@@ -4,6 +4,16 @@ A family can use its own [Paperless-ngx](https://docs.paperless-ngx.com/) server
 
 It's optional. Without a connection, the vault works as before.
 
+## What goes where
+
+| Setting | What it covers | Who sets it |
+| --- | --- | --- |
+| Sure's file storage (`ACTIVE_STORAGE_SERVICE`) | Every file uploaded to Sure: receipts, imports, exports, logos, and statements that aren't in Paperless. Local disk, S3, Cloudflare R2 or Google Cloud Storage | The server's operator, for everyone |
+| Vector store (`VECTOR_STORE_PROVIDER`) | A search copy of the text of documents in Sure, for the assistant. Statements in Paperless are searched there instead | The server's operator, for everyone |
+| Paperless | One family's statements: the file, its text and its search index | A family admin, in the Statement Vault |
+
+They work together, whichever file storage Sure uses. There are no environment variables for Paperless, because each family connects its own server.
+
 **Supported version:** Paperless-ngx 3.0 or later. Sure is built for and tested on Paperless REST API version 10.
 
 ## Set up Paperless
@@ -16,7 +26,7 @@ It's optional. Without a connection, the vault works as before.
 
 ## Connect Sure
 
-A family admin opens **Settings → Document storage**, enters the address and token, and chooses **Connect**. Sure shows how many documents it can see. If that's your whole archive, go back to steps 3 and 4.
+A family admin opens **Settings → Statement Vault**, goes to **Paperless-ngx** at the bottom, enters the address and token, and chooses **Connect**. Sure shows how many documents it can see. If that's your whole archive, go back to steps 3 and 4.
 
 - The token is never shown again. Changing the address means entering it again.
 - Once statements are linked, Sure accepts a new address only if every linked document it finds there is still the same file, because document IDs mean something on one server only.

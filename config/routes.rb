@@ -450,9 +450,6 @@ Rails.application.routes.draw do
       patch :apply_best
     end
     resource :llm_usage, only: :show
-    resource :document_storage, only: %i[show update destroy] do
-      post :test
-    end
     resource :guides, only: :show
     get "bank_sync", to: redirect("/settings/providers", status: 301)
     resource :providers, only: %i[show update] do
@@ -785,6 +782,9 @@ Rails.application.routes.draw do
     resource :sharing, only: [ :show, :update ], controller: "account_sharings"
   end
 
+  resource :paperless_connection, only: %i[update destroy] do
+    post :test
+  end
   resources :paperless_documents, only: %i[index create]
 
   resources :account_statements, only: %i[index show create update destroy] do

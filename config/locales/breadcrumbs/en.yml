@@ -27,7 +27,6 @@ en:
     debug: Debug
     debugs: Debug
     depositories: Cash accounts
-    document_storage: Document storage
     enable_banking_items: Enable Banking
     exports: Exports
     family_exports: Exports
