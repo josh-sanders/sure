@@ -11,6 +11,8 @@ class PaperlessLink < ApplicationRecord
   validates :document_id, presence: true, uniqueness: { scope: :paperless_connection_id }
   # A statement moves with its account when someone changes household; its file stays where it is.
   validate :connection_belongs_to_family, on: :create
+  # A document ID means something on one server only (PaperlessConnection#connect).
+  validate :address_unchanged, if: :will_save_change_to_document_id?
 
   # Asks for the document first: a trashed document's file still downloads.
   def download
@@ -36,6 +38,11 @@ class PaperlessLink < ApplicationRecord
     rescue Provider::Paperless::NotFound, Provider::Paperless::Forbidden
       missing! unless missing?
       raise
+    end
+
+    def address_unchanged
+      current_url = PaperlessConnection.lock("FOR SHARE").where(id: paperless_connection_id).pick(:url)
+      errors.add(:paperless_connection, :invalid) unless current_url == paperless_connection&.url
     end
 
     def connection_belongs_to_family

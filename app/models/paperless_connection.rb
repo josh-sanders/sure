@@ -30,11 +30,16 @@ class PaperlessConnection < ApplicationRecord
     return false unless valid?
     return errors.add(:token, :blank) && false unless connected?
 
-    status = client.check
-    return errors.add(:url, :different_server) && false if url_changed? && !holds_linked_documents?
+    transaction do
+      # No document is linked while the address changes: PaperlessLink waits for this lock, then refuses.
+      self.class.lock("FOR NO KEY UPDATE").find(id) if persisted? && url_changed?
 
-    record_status(status)
-    save
+      status = client.check
+      return errors.add(:url, :different_server) && false if url_changed? && !holds_linked_documents?
+
+      record_status(status)
+      save
+    end
   rescue Provider::Paperless::Error => e
     errors.add(:base, e.user_message)
     false

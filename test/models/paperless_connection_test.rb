@@ -67,6 +67,22 @@ class PaperlessConnectionTest < ActiveSupport::TestCase
     assert connection.connect(url: "https://new.example.test", token: "new")
   end
 
+  test "locks the connection before asking a new address about the linked documents" do
+    connection = connect_paperless(@family)
+    link_documents(7 => "%PDF-1.4 first")
+    stub_check("https://new.example.test")
+    locked = false
+    stub_request(:get, "https://new.example.test/api/documents/").with(query: hash_including("fields" => "id,versions")).to_return do
+      assert locked
+      paperless_json(count: 1, results: [ { id: 7, versions: [ { checksum: Digest::SHA256.hexdigest("%PDF-1.4 first") } ] } ])
+    end
+
+    note_lock = ->(event) { locked ||= event.payload[:sql].match?(/paperless_connections.*FOR NO KEY UPDATE/m) }
+    ActiveSupport::Notifications.subscribed(note_lock, "sql.active_record") do
+      assert connection.connect(url: "https://new.example.test", token: "new")
+    end
+  end
+
   test "rejects an address that isn't a plain web address" do
     [ "ftp://paperless.example.test", "https://user:pass@paperless.example.test", "not a url" ].each do |url|
       connection = @family.build_paperless_connection

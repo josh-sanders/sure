@@ -25,6 +25,16 @@ class PaperlessLinkTest < ActiveSupport::TestCase
     assert_equal csv, statement.document_source.download
   end
 
+  test "refuses a document read from an address that has changed since" do
+    stub_paperless_document(7)
+    stub_request(:get, "#{PAPERLESS_URL}/api/documents/7/download/").with(query: { original: "true" }).to_return do
+      PaperlessConnection.where(id: @connection.id).update_all(url: "https://new.example.test")
+      { status: 200, body: "%PDF-1.4 fake 7" }
+    end
+
+    assert_no_difference("AccountStatement.count") { assert_raises(ActiveRecord::RecordInvalid) { add(7) } }
+  end
+
   test "refuses a document already added" do
     stub_paperless_document(7)
     first = add(7)

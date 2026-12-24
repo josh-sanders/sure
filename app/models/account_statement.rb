@@ -43,7 +43,7 @@ class AccountStatement < ApplicationRecord
   has_many :pdf_imports, -> { where(type: "PdfImport").ordered }, class_name: "PdfImport"
   has_one_attached :original_file, dependent: :purge_later
   # Set when the file is in the family's Paperless instead of attached here.
-  has_one :paperless_link, dependent: :destroy
+  has_one :paperless_link, dependent: :destroy, validate: true
 
   # Every statement whose file is in Sure gets a search copy (a FamilyDocument), whichever way it
   # was uploaded: the web vault, the MCP tool or PDF import. The copy follows the statement's account, keyed on the
