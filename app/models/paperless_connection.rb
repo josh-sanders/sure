@@ -86,14 +86,14 @@ class PaperlessConnection < ApplicationRecord
                             source: self.class.name, provider_key: "paperless", family:, metadata: { error: error.class.key })
     end
 
-    # Document IDs mean something on one server only: at a new address, the latest linked
-    # document must still be the statement's file. One that went missing can't show that.
+    # Document IDs mean something on one server only: at a new address, every linked document
+    # must still be its statement's file. Documents deleted from Paperless can't show either way.
     def holds_linked_documents?
-      links = paperless_links.order(created_at: :desc)
-      link = links.ready.first || links.first
-      link.nil? || client.metadata(link.document_id).checksum == link.account_statement.content_sha256
-    rescue Provider::Paperless::NotFound, Provider::Paperless::Forbidden
-      false
+      linked = paperless_links.joins(:account_statement).pluck(:document_id, "account_statements.content_sha256").to_h
+      return true if linked.empty?
+
+      found = client.checksums(linked.keys)
+      found.any? && found.all? { |document_id, checksums| linked[document_id].in?(checksums) }
     end
 
     def url_is_plain_http

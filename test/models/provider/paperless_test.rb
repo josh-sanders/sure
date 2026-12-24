@@ -69,6 +69,14 @@ class Provider::PaperlessTest < ActiveSupport::TestCase
     end
   end
 
+  test "asks for many documents' checksums a few hundred at a time" do
+    request = stub_request(:get, "#{PAPERLESS_URL}/api/documents/").with(query: hash_including("fields" => "id,versions"))
+      .to_return(paperless_json(count: 1, results: [ { id: 1, versions: [ { checksum: "aa" }, { checksum: "bb" } ] } ]))
+
+    assert_equal({ 1 => %w[aa bb] }, @client.checksums((1..201).to_a))
+    assert_requested request, times: 2
+  end
+
   test "stops a download over the limit" do
     stub_paperless_document(7, file: "x" * 100)
 

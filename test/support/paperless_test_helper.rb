@@ -31,6 +31,13 @@ module PaperlessTestHelper
     stub_request(:get, "#{base}/download/").with(query: { original: "true" }).to_return(status: 200, body: file)
   end
 
+  # Answers which files a server's documents hold, for checking a new address.
+  def stub_paperless_checksums(url, files)
+    documents = files.map { |id, file| { id:, versions: [ { checksum: Digest::SHA256.hexdigest(file) } ] } }
+    stub_request(:get, "#{url}/api/documents/").with(query: hash_including("fields" => "id,versions"))
+      .to_return(paperless_json(count: documents.size, results: documents))
+  end
+
   # Answers searches, keyed on the exact query, with a list of documents.
   def stub_paperless_search(query, *documents)
     stub_request(:get, "#{PAPERLESS_URL}/api/documents/").with(query: hash_including("query" => query))

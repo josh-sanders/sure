@@ -45,18 +45,26 @@ class PaperlessConnectionTest < ActiveSupport::TestCase
 
   test "refuses a different server once statements are linked" do
     connection = connect_paperless(@family)
-    stub_paperless_document(7, file: "%PDF-1.4 mine")
-    AccountStatement.create_from_paperless!(family: @family, account: nil, document_id: 7, uploader: users(:family_admin))
+    files = { 7 => "%PDF-1.4 first", 8 => "%PDF-1.4 second" }
+    link_documents(files)
     stub_check("https://other.example.test")
-    details = stub_request(:get, "https://other.example.test/api/documents/7/metadata/")
 
-    details.to_return(paperless_json(original_checksum: "0" * 64))
-    assert_not connection.connect(url: "https://other.example.test", token: "new")
-    assert connection.errors.added?(:url, :different_server)
-    assert_equal PAPERLESS_URL, connection.reload.url
+    [ {}, files.merge(7 => "%PDF-1.4 someone else's") ].each do |other_files|
+      stub_paperless_checksums("https://other.example.test", other_files)
+      assert_not connection.connect(url: "https://other.example.test", token: "new")
+      assert connection.errors.added?(:url, :different_server)
+      assert_equal PAPERLESS_URL, connection.reload.url
+    end
+  end
 
-    details.to_return(paperless_json(original_checksum: Digest::SHA256.hexdigest("%PDF-1.4 mine")))
-    assert connection.connect(url: "https://other.example.test", token: "new")
+  test "accepts a new address for the same server, whatever was deleted there since" do
+    connection = connect_paperless(@family)
+    files = { 7 => "%PDF-1.4 first", 8 => "%PDF-1.4 second" }
+    link_documents(files)
+    stub_check("https://new.example.test")
+    stub_paperless_checksums("https://new.example.test", files.except(7))
+
+    assert connection.connect(url: "https://new.example.test", token: "new")
   end
 
   test "rejects an address that isn't a plain web address" do
@@ -94,6 +102,13 @@ class PaperlessConnectionTest < ActiveSupport::TestCase
   end
 
   private
+    def link_documents(files)
+      files.each do |document_id, file|
+        stub_paperless_document(document_id, file:)
+        AccountStatement.create_from_paperless!(family: @family, account: nil, document_id:, uploader: nil)
+      end
+    end
+
     def stub_check(url = PAPERLESS_URL)
       stub_request(:get, "#{url}/api/documents/").with(query: hash_including({})).to_return(paperless_json(count: 3, results: []))
       stub_request(:get, "#{url}/api/ui_settings/").to_return(paperless_json(user: { is_superuser: false }))

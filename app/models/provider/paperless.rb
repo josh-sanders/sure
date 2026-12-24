@@ -12,6 +12,8 @@ class Provider::Paperless
   OPEN_TIMEOUT = 5
   TIMEOUT = 15
   DOWNLOAD_TIMEOUT = 60
+  # Keeps the list of IDs well within the length a web server takes in an address.
+  CHECKSUMS_PER_REQUEST = 200
 
   headers "User-Agent" => "Sure Finance Paperless Client"
   default_options.merge!({ timeout: TIMEOUT, open_timeout: OPEN_TIMEOUT, format: :plain }.merge(httparty_ssl_options))
@@ -47,6 +49,17 @@ class Provider::Paperless
   Document = Data.define(:id, :title, :created_on, :filename, :content)
   Metadata = Data.define(:checksum, :size, :content_type, :filename)
 
+  # In the shape of an uploaded file, so AccountStatement.prepare_upload! can check it.
+  class NamedFile < StringIO
+    attr_reader :original_filename, :content_type
+
+    def initialize(content, filename:, content_type:)
+      super(content)
+      @original_filename = filename
+      @content_type = content_type
+    end
+  end
+
   def initialize(url:, token:)
     @url = url.to_s.chomp("/")
     @token = token
@@ -72,6 +85,21 @@ class Provider::Paperless
     data = get_json("/api/documents/#{Integer(id)}/metadata/")
     Metadata.new(checksum: data["original_checksum"].to_s.downcase, size: data["original_size"].to_i,
                  content_type: data["original_mime_type"], filename: data["original_filename"])
+  end
+
+  # The SHA-256 checksums of each document's file, by document ID, leaving out any Sure can't see.
+  # A document edited in Paperless has one for each version.
+  def checksums(ids)
+    ids.each_slice(CHECKSUMS_PER_REQUEST).flat_map { |slice|
+      list(id__in: slice.join(","), fields: "id,versions", page_size: slice.size).fetch("results")
+    }.to_h { |document| [ document.fetch("id"), document.fetch("versions").pluck("checksum") ] }
+  end
+
+  def file(id, max_bytes:)
+    details = metadata(id)
+    raise FileTooLarge if details.size > max_bytes
+
+    NamedFile.new(download(id, max_bytes:), filename: details.filename.to_s, content_type: details.content_type)
   end
 
   # The original file, as it was given to Paperless, not its archived PDF/A version.
