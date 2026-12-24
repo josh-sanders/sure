@@ -179,7 +179,7 @@ module SettingsHelper
 
   # Tells an admin when resetting or deleting the family also moves its Paperless documents to the trash.
   def family_deletion_confirm(title:, body:, btn_text:)
-    count = Current.family.paperless_connection&.documents_deleted_with_family.to_a.size
+    count = Current.family.paperless_connection&.links_deleted_with_family&.count.to_i
     body = [ body, t("paperless_connections.documents_deleted", count:) ].join(" ") if count.positive?
     CustomConfirm.new(title:, body:, btn_text:, destructive: true, high_severity: true)
   end

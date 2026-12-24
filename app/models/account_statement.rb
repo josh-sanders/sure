@@ -297,11 +297,15 @@ class AccountStatement < ApplicationRecord
   def remove
     raise PaperlessLink::StillUploading if paperless_link&.uploading?
 
-    document_id = paperless_link&.document_id
-    if document_id && imports.none? && paperless_link.paperless_connection.deletes_document_of?(self)
-      PaperlessConnection::Trash.new(paperless_link.paperless_connection).delete(document_id, checksum: content_sha256)
+    if deletes_paperless_document?
+      PaperlessConnection::Trash.new(paperless_link.paperless_connection).delete(paperless_link.document_id, checksum: content_sha256)
     end
     destroy
+  end
+
+  # An import keeps its statement, and so the document.
+  def deletes_paperless_document?
+    paperless_link&.document_id.present? && imports.none? && paperless_link.paperless_connection.deletes_document_of?(self)
   end
 
   # Never raises: the statement is already deleted, or its file is in Paperless now. A copy left

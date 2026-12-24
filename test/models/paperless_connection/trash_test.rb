@@ -62,13 +62,18 @@ class PaperlessConnection::TrashTest < ActiveSupport::TestCase
     assert_raises(PaperlessLink::StillUploading) { statement.remove }
   end
 
-  test "deleting a family trashes its documents only with both settings on" do
+  test "a family's documents go only with both settings on" do
+    add(7)
     [ [ true, false ], [ false, true ] ].each do |delete_documents, delete_with_family|
       @connection.update_columns(delete_documents:, delete_with_family:)
       assert_empty @connection.documents_deleted_with_family
     end
 
-    @connection.update!(delete_documents: true, delete_with_family: true)
+    @connection.update_columns(delete_documents: true, delete_with_family: true)
+    assert_equal [ 7 ], @connection.documents_deleted_with_family.map(&:first)
+  end
+
+  test "deleting a family trashes its documents" do
     [ 7, 8 ].each { add(_1) }
     @family.reload.destroy!
 
@@ -86,6 +91,37 @@ class PaperlessConnection::TrashTest < ActiveSupport::TestCase
     assert_equal 0, AccountStatement.where(family: @family).count
     assert_requested :delete, "#{PAPERLESS_URL}/api/documents/8/"
     assert @connection.reload.connected?
+  end
+
+  test "a reset trashes documents even when clearing Sure's own files fails" do
+    add(7)
+    reset = Family::FinancialDataReset.new(family: @family, dry_run: false, confirmed: true)
+    reset.stubs(:purge_unattached_blobs).raises(IOError)
+
+    assert_raises(IOError) { reset.call }
+    assert_requested :delete, "#{PAPERLESS_URL}/api/documents/7/"
+  end
+
+  test "deleting turned off meanwhile leaves the documents, and doesn't stop a reset" do
+    add(7)
+    documents = @connection.documents_deleted_with_family
+    @connection.update!(delete_documents: false)
+
+    assert_difference("DebugLogEntry.count", 1) { @family.reload.trash_paperless_documents(documents) }
+    assert_not_requested @deletes
+  end
+
+  test "a reset reads its documents in the transaction that deletes them, and locks them" do
+    add(7)
+    outside = ActiveRecord::Base.connection.open_transactions
+    queries = []
+    callback = ->(event) { queries << [ event.payload[:sql], ActiveRecord::Base.connection.open_transactions ] if event.payload[:sql].include?("FOR UPDATE") }
+    ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+      Family::FinancialDataReset.new(family: @family, dry_run: false, confirmed: true).call
+    end
+
+    _, depth = queries.find { |sql, _| sql.include?("paperless_links") }
+    assert_operator depth, :>, outside
   end
 
   test "a statement that moved to another household keeps its document" do

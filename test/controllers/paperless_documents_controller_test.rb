@@ -130,12 +130,20 @@ class PaperlessDocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_not_requested :any, /paperless/
   end
 
-  test "deleting a statement says when its document goes too, and why it was kept" do
+  test "deleting a statement says when its document goes too, but not when an import keeps both" do
     connect_paperless(@family).update!(delete_documents: true)
     statement = add(1)
     get account_statement_url(statement)
     assert_includes response.body, I18n.t("account_statements.show.delete_with_document_body")
 
+    PdfImport.create!(family: @family, account_statement: statement, date_format: "%Y-%m-%d")
+    get account_statement_url(statement)
+    assert_not_includes response.body, I18n.t("account_statements.show.delete_with_document_body")
+  end
+
+  test "says why a statement was kept" do
+    connect_paperless(@family).update!(delete_documents: true)
+    statement = add(1)
     delete_it = stub_request(:delete, "#{PAPERLESS_URL}/api/documents/1/").to_return(status: 403)
     delete account_statement_url(statement)
     assert_match(/was kept/, flash[:alert])

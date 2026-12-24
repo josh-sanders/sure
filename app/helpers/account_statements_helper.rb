@@ -90,15 +90,10 @@ module AccountStatementsHelper
   end
 
   def account_statement_deletion_confirm(statement)
-    return CustomConfirm.for_noun_deletion("statement") unless account_statement_document_deleted?(statement)
+    return CustomConfirm.for_noun_deletion("statement") unless statement.deletes_paperless_document?
 
     CustomConfirm.new(destructive: true, title: t("account_statements.show.delete_with_document_title"),
                       body: t("account_statements.show.delete_with_document_body"), btn_text: t("account_statements.show.delete_with_document"))
-  end
-
-  def account_statement_document_deleted?(statement)
-    link = statement.paperless_link
-    link&.document_id.present? && link.paperless_connection.deletes_document_of?(statement)
   end
 
   # Where the statement's file opens, or nil when there is none. A file in Paperless comes through

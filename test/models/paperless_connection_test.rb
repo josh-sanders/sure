@@ -83,6 +83,16 @@ class PaperlessConnectionTest < ActiveSupport::TestCase
     end
   end
 
+  test "an unfinished upload doesn't stand in the way of a new address" do
+    connection = connect_paperless(@family)
+    connection.update!(save_new_statements: true)
+    file = uploaded_file(filename: "a.csv", content_type: "text/csv", content: "a,b\n1,2\n")
+    AccountStatement.create_from_upload!(family: @family, account: nil, file:, uploader: users(:family_admin))
+    stub_check("https://new.example.test")
+
+    assert connection.connect(url: "https://new.example.test", token: "new")
+  end
+
   test "rejects an address that isn't a plain web address" do
     [ "ftp://paperless.example.test", "https://user:pass@paperless.example.test", "not a url" ].each do |url|
       connection = @family.build_paperless_connection

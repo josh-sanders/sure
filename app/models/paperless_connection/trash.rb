@@ -26,7 +26,7 @@ class PaperlessConnection::Trash
     failed = documents.count do |document_id, checksum|
       delete(document_id, checksum:)
       false
-    rescue Provider::Paperless::Error
+    rescue Provider::Paperless::Error, NotAllowed
       true
     end
     return if failed.zero?

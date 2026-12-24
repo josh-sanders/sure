@@ -31,12 +31,17 @@ class PaperlessConnection < ApplicationRecord
   # account when someone changes household; its document stays the first family's.
   def deletes_document_of?(statement) = connected? && delete_documents? && statement.family_id == family_id
 
-  # What goes to the trash when the family is deleted or reset.
-  def documents_deleted_with_family
-    return [] unless connected? && delete_documents? && delete_with_family?
+  # Whose documents go to the trash when the family is deleted or reset.
+  def links_deleted_with_family
+    return PaperlessLink.none unless connected? && delete_documents? && delete_with_family?
 
     paperless_links.where.not(document_id: nil).joins(:account_statement).where(account_statements: { family_id: })
-      .pluck(:document_id, "account_statements.content_sha256")
+  end
+
+  # Collected in the transaction that deletes the statements, and locked until it ends, so none of
+  # them can move to another household in between.
+  def documents_deleted_with_family
+    links_deleted_with_family.lock.pluck(:document_id, "account_statements.content_sha256")
   end
 
   def holds?(document_id, statement)
@@ -84,8 +89,8 @@ class PaperlessConnection < ApplicationRecord
   # Links stay, so connecting again brings the files back.
   def disconnect! = update!(token: nil, last_error: nil, verified_at: nil)
 
-  # Every call to Paperless goes through here, so a connection that stops working shows on the
-  # settings page and in the debug log, once per outage.
+  # Calls go through here, so a connection that stops working shows on the settings page and in the
+  # debug log, once per outage. Trash can't: the connection may be deleted by then.
   def with_client
     raise Provider::Paperless::NotConnected unless connected?
 
@@ -126,7 +131,7 @@ class PaperlessConnection < ApplicationRecord
     # must still be its statement's file. Documents deleted from Paperless can't show either way,
     # and one edited there since still has the statement's file as an earlier version.
     def holds_linked_documents?
-      linked = paperless_links.joins(:account_statement).pluck(:document_id, "account_statements.content_sha256").to_h
+      linked = paperless_links.where.not(document_id: nil).joins(:account_statement).pluck(:document_id, "account_statements.content_sha256").to_h
       return true if linked.empty?
 
       found = client.checksums(linked.keys)
