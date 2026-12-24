@@ -39,8 +39,8 @@ module PaperlessTestHelper
   end
 
   # Answers a look-up of this name with the tags given as { id => name }.
-  def stub_paperless_tags(name, tags = {})
-    stub_request(:get, "#{PAPERLESS_URL}/api/tags/").with(query: { name__iexact: name, page_size: 1 })
+  def stub_paperless_tags(name, tags = {}, url = PAPERLESS_URL)
+    stub_request(:get, "#{url}/api/tags/").with(query: { name__iexact: name, page_size: 1 })
       .to_return(paperless_json(count: tags.size, results: tags.map { |id, tag| { id:, name: tag } }))
   end
 

@@ -311,12 +311,26 @@ class PaperlessLink::UploadTest < ActiveSupport::TestCase
     travel 2.hours do
       advance(statement)
       assert statement.paperless_link.reload.waiting?
+      assert_raises(PaperlessLink::StillUploading) { AccountStatement.find(statement.id).remove }
 
       remove_request_stub(outage)
       stub_task("started")
       advance(statement)
       assert statement.paperless_link.reload.uploading?
     end
+  end
+
+  test "coming back from an outage doesn't undo a failure another job recorded" do
+    statement = submitted_statement
+    link = statement.paperless_link.reload
+    link.wait_for_paperless!
+    stub_request(:get, "#{PAPERLESS_URL}/api/tasks/").with(query: hash_including({})).to_return do
+      PaperlessLink.find(link.id).fail!("timed_out")
+      paperless_json(count: 1, results: [ { status: "started", related_document_ids: [] } ])
+    end
+
+    PaperlessLink::Upload.new(link).advance
+    assert_failed statement, "timed_out"
   end
 
   test "Paperless has half an hour to file a document" do

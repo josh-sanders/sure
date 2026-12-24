@@ -67,8 +67,7 @@ class PaperlessConnection < ApplicationRecord
       status = client.check
       return errors.add(:url, :different_server) && false if url_changed? && !holds_linked_documents?
 
-      # Its ID means something on one server only, and nothing shows that this is still the same one.
-      assign_attributes(upload_tag_id: nil, upload_tag_name: nil) if url_changed? && linked_documents.none?
+      find_tag_at_new_address if url_changed? && upload_tag_id
       record_status(status)
       save
     end
@@ -127,6 +126,14 @@ class PaperlessConnection < ApplicationRecord
   def last_error_message = last_error && I18n.t("paperless.errors.#{last_error}")
 
   private
+    # A tag's ID means something on one server only, so its name decides. Without one there, uploads aren't tagged.
+    def find_tag_at_new_address
+      tag = client.find_tag(upload_tag_name)
+      assign_attributes(upload_tag_id: tag&.id, upload_tag_name: tag&.name)
+    rescue Provider::Paperless::Forbidden
+      assign_attributes(upload_tag_id: nil, upload_tag_name: nil)
+    end
+
     def record_status(status)
       assign_attributes(document_count: status.document_count, superuser: status.superuser, verified_at: Time.current, last_error: nil)
     end

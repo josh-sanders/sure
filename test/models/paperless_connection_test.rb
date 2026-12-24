@@ -67,19 +67,29 @@ class PaperlessConnectionTest < ActiveSupport::TestCase
     assert connection.connect(url: "https://new.example.test", token: "new")
   end
 
-  test "a different server clears the tag for uploads, and the same one at a new address keeps it" do
+  test "a new address looks the tag for uploads up by its name, because its ID may be another tag there" do
     connection = connect_paperless(@family)
     connection.update!(upload_tag_id: 5, upload_tag_name: "sure")
     link_documents(7 => "%PDF-1.4 first")
     stub_check("https://new.example.test")
     stub_paperless_checksums("https://new.example.test", 7 => "%PDF-1.4 first")
-    assert connection.connect(url: "https://new.example.test", token: "new")
-    assert_equal [ 5, "sure" ], connection.reload.values_at(:upload_tag_id, :upload_tag_name)
+    stub_paperless_tags("sure", { 9 => "Sure" }, "https://new.example.test")
 
-    connection.paperless_links.destroy_all
-    stub_check("https://other.example.test")
-    assert connection.connect(url: "https://other.example.test", token: "new")
-    assert_equal [ nil, nil ], connection.reload.values_at(:upload_tag_id, :upload_tag_name)
+    assert connection.connect(url: "https://new.example.test", token: "new")
+    assert_equal [ 9, "Sure" ], connection.reload.values_at(:upload_tag_id, :upload_tag_name)
+  end
+
+  test "a new address without the tag for uploads, or that won't show it, clears it" do
+    connection = connect_paperless(@family)
+    lookup = stub_paperless_tags("sure", {}, "https://new.example.test")
+    stub_check("https://new.example.test")
+
+    [ -> { lookup }, -> { lookup.to_return(status: 403) } ].each do |answer|
+      answer.call
+      connection.update!(url: PAPERLESS_URL, upload_tag_id: 5, upload_tag_name: "sure")
+      assert connection.connect(url: "https://new.example.test", token: "new")
+      assert_equal [ nil, nil ], connection.reload.values_at(:upload_tag_id, :upload_tag_name)
+    end
   end
 
   test "locks the connection before asking a new address about the linked documents" do

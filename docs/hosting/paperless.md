@@ -50,7 +50,7 @@ With these settings off, Sure only reads from Paperless. A family admin can turn
 | Reuse identical files | On | Before uploading, Sure looks for the same file in Paperless and links it. |
 | Tag for uploads | None | Sure adds this tag to every document it uploads. Files it finds already in Paperless are linked without it. |
 | Delete from Paperless too | Off | Deleting a statement also moves its document to Paperless's trash. If Paperless refuses or can't be reached, the statement stays. |
-| Include resets and account deletion | Off | Resetting or deleting the family also moves its linked documents to the trash. |
+| Include resets and account deletion | Off | Resetting or deleting the family also moves its linked documents to the trash. If Paperless refuses or can't be reached, the family's data is still deleted, the documents stay in Paperless, and Sure logs a warning with how many. Delete those in Paperless yourself. |
 
 **Permissions:** saving needs permission to add documents and view tasks in Paperless, and deleting needs permission to delete documents. A tag needs permission to view tags, and to add them if Sure should create it. Sure checks this when you change a setting.
 

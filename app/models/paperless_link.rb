@@ -41,6 +41,9 @@ class PaperlessLink < ApplicationRecord
     account_statement.index_in_vector_store_later unless already_waiting
   end
 
+  # Paperless is back, and gets its full time again.
+  def resume! = unless_moved_on { update!(error: nil, submitted_at: Time.current) }
+
   # reason: a key of paperless.errors.
   def fail!(reason)
     return unless unless_moved_on { update!(status: "failed", error: reason, task_id: nil, submitted_at: nil) }
@@ -58,7 +61,9 @@ class PaperlessLink < ApplicationRecord
 
   def waiting? = pending? && error?
 
-  def uploading? = pending? && !waiting? && !stalled?
+  # A file that was sent may still be filed after an outage, so its statement must stay until then:
+  # without it, nothing tells who may see the document.
+  def uploading? = pending? && !stalled? && (submitted_at? || !waiting?)
 
   def can_retry? = failed? || stalled?
 

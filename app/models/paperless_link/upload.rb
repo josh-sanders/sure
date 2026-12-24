@@ -63,8 +63,7 @@ class PaperlessLink::Upload
       return finish(task) if task&.finished?
 
       if @link.waiting?
-        # Back from an outage: Paperless gets its full time again.
-        @link.update!(error: nil, submitted_at: Time.current)
+        @link.resume!
       elsif overdue?
         @link.fail!("timed_out")
       end
