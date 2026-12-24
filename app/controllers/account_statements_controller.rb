@@ -8,7 +8,7 @@ class AccountStatementsController < ApplicationController
     account_statements = Current.family.account_statements
       .with_file_location
       .includes(:account, :suggested_account)
-    visible_storage_scope = Current.family.account_statements.viewable_by(Current.user).where.missing(:paperless_link)
+    visible_storage_scope = Current.family.account_statements.viewable_by(Current.user).with_file_in_sure
     linked_statement_scope = account_statements.viewable_by(Current.user).with_account.by_period
 
     @unmatched_pagy, @unmatched_statements = pagy(account_statements.inbox.ordered, limit: safe_per_page, page_param: :unmatched_page)

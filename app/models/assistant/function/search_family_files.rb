@@ -23,6 +23,8 @@ class Assistant::Function::SearchFamilyFiles < Assistant::Function
         a relevance score.
 
         A result with an `account_statement_id` can be read in full with get_document_text.
+        `files_in_sure` lists statements by name only: `listing` says whether they match the query
+        or are just the most recent.
 
         Supported file types include: PDF, DOCX, XLSX, PPTX, TXT, CSV, JSON, XML, HTML, MD,
         and common source code formats.
@@ -139,12 +141,13 @@ class Assistant::Function::SearchFamilyFiles < Assistant::Function
       results = ranked.map(&:first).first(max_results)
 
       { success: true, query:, result_count: results.size, results:,
+        files_in_sure: (stored.slice(:search_mode, :listing, :results) if !searched && stored[:results].present?),
         note: ("Documents stored in Sure couldn't be searched by their contents." if !searched && files_in_sure?) }.compact
     rescue Provider::Paperless::Error => e
       stored.merge(paperless_note: "Paperless couldn't be searched, so its documents are missing here: #{e.message}")
     end
 
-    def files_in_sure? = family.account_statements.viewable_by(user).where.missing(:paperless_link).exists?
+    def files_in_sure? = family.account_statements.viewable_by(user).with_file_in_sure.exists?
 
     # Search over the vault's metadata (filename, institution and account hints), not contents;
     # get_document_text reads one statement's text. The role check every vault tool makes comes

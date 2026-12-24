@@ -350,9 +350,21 @@ class Assistant::Function::SearchFamilyFilesTest < ActiveSupport::TestCase
 
     assert_equal [ { content: "rent 100", filename: "statement-1.pdf", source: "paperless" } ], result[:results]
     assert_not result.key?(:note)
+  end
 
-    AccountStatement.create_from_upload!(family: @user.family, account: nil, file: uploaded_file(filename: "a.csv", content_type: "text/csv", content: "a,b\n1,2\n"))
-    assert_match(/stored in Sure couldn't be searched/, @function.call("query" => "rent")[:note])
+  test "keeps statements found by name beside Paperless's results, without passing them off as matches in the text" do
+    connect_paperless(@user.family)
+    @user.family.update!(vector_store_id: nil)
+    stub_paperless_search("rent", paperless_document(1, content: "rent 100"))
+    file = uploaded_file(filename: "rent.csv", content_type: "text/csv", content: "a,b\n1,2\n")
+    statement = AccountStatement.create_from_upload!(family: @user.family, account: nil, file:)
+
+    result = @function.call("query" => "rent")
+
+    assert_equal [ "rent 100" ], result[:results].pluck(:content)
+    assert_match(/stored in Sure couldn't be searched/, result[:note])
+    assert_equal [ "metadata_only", "matched" ], result[:files_in_sure].values_at(:search_mode, :listing)
+    assert_includes result[:files_in_sure][:results].to_json, statement.id
   end
 
   test "merges Paperless with the vector store by rank, within the limit" do
