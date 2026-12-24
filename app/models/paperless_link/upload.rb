@@ -30,8 +30,11 @@ class PaperlessLink::Upload
     def submit
       return keep_in_sure unless @connection.save_new_statements? && same_family?
 
-      existing = @connection.with_client { _1.document_id_for(@statement.content_sha256) } if @connection.reuse_identical_files?
-      existing ? file_as(existing) : send_file
+      # Asks even when the answer isn't used: an outage then shows before anything is sent.
+      existing = @connection.with_client { _1.document_id_for(@statement.content_sha256) }
+      existing && @connection.reuse_identical_files? ? file_as(existing) : send_file
+    rescue Provider::Paperless::Unavailable
+      @link.wait_for_paperless!
     rescue Provider::Paperless::Error => e
       @link.fail!(e.class.key)
     end
@@ -53,11 +56,17 @@ class PaperlessLink::Upload
       task = @connection.with_client { _1.task(@link.task_id) }
       return finish(task) if task&.finished?
 
-      @link.fail!("timed_out") if overdue?
+      if @link.waiting?
+        # Back from an outage: Paperless gets its full time again.
+        @link.update!(error: nil, submitted_at: Time.current)
+      elsif overdue?
+        @link.fail!("timed_out")
+      end
+    rescue Provider::Paperless::Unavailable
+      @link.wait_for_paperless! if overdue?
     rescue Provider::Paperless::Error => e
-      # An outage may pass; Paperless's own refusal won't.
-      outage = Provider::Paperless::CONNECTION_ERRORS.include?(e.class)
-      @link.fail!(e.class.key) if overdue? || !outage
+      # Someone may be fixing the connection; Paperless's own refusal won't change.
+      @link.fail!(e.class.key) if overdue? || !Provider::Paperless::CONNECTION_ERRORS.include?(e.class)
     end
 
     def finish(task)

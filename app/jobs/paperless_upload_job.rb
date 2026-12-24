@@ -5,9 +5,13 @@ class PaperlessUploadJob < ApplicationJob
   discard_on ActiveRecord::RecordNotFound
 
   CHECK_EVERY = 15.seconds
+  # While Paperless is down.
+  RETRY_EVERY = 5.minutes
 
   def perform(link)
     PaperlessLink::Upload.new(link).advance
-    self.class.set(wait: CHECK_EVERY).perform_later(link) if link.pending? && !link.destroyed?
+    return if link.destroyed? || !link.pending?
+
+    self.class.set(wait: link.waiting? ? RETRY_EVERY : CHECK_EVERY).perform_later(link)
   end
 end

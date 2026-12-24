@@ -352,7 +352,7 @@ class AccountStatement < ApplicationRecord
   end
 
   # Paperless searches its own files, and those on their way there, so Sure makes no search copy.
-  def searched_in_paperless? = paperless_link.present? && !paperless_link.failed?
+  def searched_in_paperless? = paperless_link.present? && !paperless_link.failed? && !paperless_link.waiting?
 
   def stored_in_paperless? = !original_file.attached? && paperless_link.present?
 

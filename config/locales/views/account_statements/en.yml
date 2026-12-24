@@ -42,6 +42,8 @@ en:
       upload_failed_hint: Saving this file to Paperless failed, so it's still in Sure.
       uploading: Uploading
       uploading_hint: Paperless is filing this document. Sure has the file until that's done.
+      waiting: Waiting for Paperless
+      waiting_hint: Paperless can't be reached, so this file is still in Sure. Sure keeps trying by itself.
     form:
       account_upload: Upload statement
       add_from_paperless: Add from Paperless

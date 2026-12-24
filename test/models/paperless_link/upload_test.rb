@@ -191,20 +191,66 @@ class PaperlessLink::UploadTest < ActiveSupport::TestCase
     assert_not_requested :post, /paperless/
   end
 
-  test "an outage while waiting is not a failure, until half an hour has passed" do
-    statement = submitted_statement
-    stub_request(:get, "#{PAPERLESS_URL}/api/tasks/").with(query: hash_including({})).to_return(status: 503)
-    advance(statement)
-    assert statement.paperless_link.reload.pending?
+  [ true, false ].each do |reuse|
+    test "an upload starts by itself once Paperless is back, with reuse of identical files #{reuse ? "on" : "off"}" do
+      @connection.update!(reuse_identical_files: reuse)
+      statement = upload_statement
+      post = stub_upload
+      stub_request(:get, "#{PAPERLESS_URL}/api/documents/").with(query: hash_including({})).to_timeout
+      freeze_time do
+        assert_enqueued_with(job: PaperlessUploadJob, at: 5.minutes.from_now) { PaperlessUploadJob.perform_now(PaperlessLink.find_by!(account_statement: statement)) }
+      end
 
-    travel 31.minutes do
+      link = statement.paperless_link.reload
+      assert link.waiting?
+      assert_not link.uploading?
+      assert_not link.can_retry?
+      assert_not_requested post
+
+      stub_matching_files
       advance(statement)
-      assert_failed statement, "unavailable"
-      statement.paperless_link.reload.update!(status: "pending", task_id: "task-1", submitted_at: 31.minutes.ago)
-      stub_task("pending")
-      advance(statement)
-      assert_failed statement, "timed_out"
+      assert_requested post, times: 1
+      assert link.reload.uploading?
+      assert_equal "task-1", link.task_id
     end
+  end
+
+  test "a statement waiting for Paperless is searchable from Sure's copy, and can be deleted" do
+    statement = upload_statement
+    stub_request(:get, "#{PAPERLESS_URL}/api/documents/").with(query: hash_including({})).to_return(status: 503)
+    AccountStatement.any_instance.expects(:index_in_vector_store_later).once
+    2.times { advance(statement) }
+
+    statement = AccountStatement.find(statement.id)
+    assert_not statement.searched_in_paperless?
+    assert statement.remove
+  end
+
+  test "an outage while Paperless files a document is waited out, however long it takes" do
+    statement = submitted_statement
+    outage = stub_request(:get, "#{PAPERLESS_URL}/api/tasks/").with(query: hash_including({})).to_return(status: 503)
+    advance(statement)
+    assert statement.paperless_link.reload.uploading?
+
+    travel 2.hours do
+      advance(statement)
+      assert statement.paperless_link.reload.waiting?
+
+      remove_request_stub(outage)
+      stub_task("started")
+      advance(statement)
+      assert statement.paperless_link.reload.uploading?
+    end
+  end
+
+  test "Paperless has half an hour to file a document" do
+    statement = submitted_statement
+    stub_task("pending")
+    advance(statement)
+    assert statement.paperless_link.reload.uploading?
+
+    travel(31.minutes) { advance(statement) }
+    assert_failed statement, "timed_out"
   end
 
   test "an upload whose job was lost can be tried again, and no longer blocks deleting" do

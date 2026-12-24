@@ -55,6 +55,8 @@ With these settings off, Sure only reads from Paperless. A family admin can turn
 
 **Ownership:** documents Sure adds belong to its Paperless user. To see them in Paperless yourself, add a workflow that shares that user's documents with you.
 
+**If Paperless is down,** the file stays in Sure and the statement shows **Waiting for Paperless**. Sure tries again every five minutes until Paperless is back. If the connection breaks while the file is being sent, Sure can't tell whether it arrived, so that upload fails instead.
+
 **If an upload fails,** the file stays in Sure and the statement shows **Not in Paperless**, with the reason and a **Try again** button. This also happens when Paperless changes the file as it arrives, for example by splitting it. Sure never sends a file twice by itself.
 
 Paperless may still have filed a document whose upload failed. In Sure, only people who can see the statement can find it, by its filename. If Paperless renamed or split it, other admins and members can find the parts too, so delete them in Paperless.

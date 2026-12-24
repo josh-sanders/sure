@@ -26,16 +26,22 @@ class PaperlessLink < ApplicationRecord
 
   # Only the first job to send may do so, because Paperless would file the document twice.
   def claim_sending
-    claimed = self.class.pending.where(id:, submitted_at: nil).update_all(submitted_at: Time.current, updated_at: Time.current) == 1
+    claimed = self.class.pending.where(id:, submitted_at: nil).update_all(submitted_at: Time.current, updated_at: Time.current, error: nil) == 1
     reload if claimed
     claimed
   end
 
-  # reason: a key of paperless.errors. Does nothing when another job finished the upload meanwhile,
-  # or started sending it.
+  # Paperless is down. The upload goes on by itself once it's back; until then Sure's copy is searchable.
+  def wait_for_paperless!
+    already_waiting = waiting?
+    return unless update_unless_moved_on(error: "unavailable", updated_at: Time.current)
+
+    account_statement.index_in_vector_store_later unless already_waiting
+  end
+
+  # reason: a key of paperless.errors.
   def fail!(reason)
-    known_submission = submitted_at_in_database
-    return unless reload.with_lock { pending? && submitted_at == known_submission && update!(status: "failed", error: reason, task_id: nil, submitted_at: nil) }
+    return unless update_unless_moved_on(status: "failed", error: reason, task_id: nil, submitted_at: nil)
 
     account_statement.index_in_vector_store_later
     DebugLogEntry.capture(category: "documents", level: "warn", message: "Saving a statement to Paperless failed: #{reason}",
@@ -43,7 +49,9 @@ class PaperlessLink < ApplicationRecord
                           metadata: { account_statement_id:, error: reason })
   end
 
-  def uploading? = pending? && !stalled?
+  def waiting? = pending? && error?
+
+  def uploading? = pending? && !waiting? && !stalled?
 
   def can_retry? = failed? || stalled?
 
@@ -77,6 +85,12 @@ class PaperlessLink < ApplicationRecord
   end
 
   private
+    # False when another job finished the upload meanwhile, or started sending it.
+    def update_unless_moved_on(attributes)
+      known_submission = submitted_at_in_database
+      reload.with_lock { pending? && submitted_at == known_submission && update!(attributes) }
+    end
+
     def stalled? = pending? && updated_at < STALLED_AFTER.ago
 
     def read(&)

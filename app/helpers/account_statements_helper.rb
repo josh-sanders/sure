@@ -106,10 +106,11 @@ module AccountStatementsHelper
     end
   end
 
-  # Says so while a file is on its way to Paperless, when that failed, when the last try found it gone
+  # Says so while a file is on its way to Paperless or waiting for it, when that failed, when the last try found it gone
   # from there, or when Paperless is out of reach.
   def account_statement_file_status(statement)
-    status = { "pending" => "uploading", "failed" => "upload_failed" }.fetch(statement.paperless_link&.status, statement.file_status)
+    link = statement.paperless_link
+    status = link&.waiting? ? "waiting" : { "pending" => "uploading", "failed" => "upload_failed" }.fetch(link&.status, statement.file_status)
     return if status == "available"
 
     render DS::Pill.new(label: t("account_statements.file_status.#{status}"), tone: :warning, marker: false,
