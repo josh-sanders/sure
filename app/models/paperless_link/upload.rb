@@ -28,7 +28,7 @@ class PaperlessLink::Upload
 
   private
     def submit
-      return keep_in_sure unless @connection.save_new_statements? && same_family?
+      return @link.drop! unless @connection.save_new_statements? && same_family?
 
       # Asks even when the answer isn't used: an outage then shows before anything is sent.
       existing = @connection.with_client { _1.document_id_for(@statement.content_sha256) }
@@ -47,7 +47,7 @@ class PaperlessLink::Upload
       @link.update!(task_id:)
     rescue Provider::Paperless::BadRequest
       # Paperless doesn't take this kind of file: some installs read no spreadsheets.
-      keep_in_sure
+      @link.drop!
     rescue Provider::Paperless::Unavailable
       @link.fail!("outcome_unknown")
     end
@@ -80,22 +80,19 @@ class PaperlessLink::Upload
       return @link.fail!("different_file") unless @connection.holds?(document_id, @statement)
 
       @link.with_lock do
-        next unless @link.pending?
+        return unless @link.pending?
 
         blob = @statement.original_file.blob
-        @link.update!(status: "ready", document_id:, task_id: nil, submitted_at: nil, error: nil)
+        # The connection the file was checked with: locking the link reloaded its own.
+        @link.update!(paperless_connection: @connection, status: "ready", document_id:, task_id: nil, submitted_at: nil, error: nil)
         @statement.original_file.detach
         ActiveStorage::PurgeJob.set(wait: KEEP_FILE_FOR).perform_later(blob)
       end
       @statement.remove_vector_store_document
     rescue ActiveRecord::RecordInvalid
-      # Another statement has this document, such as one that moved to another household.
+      # Another statement has this document, such as one that moved to another household, or the
+      # connection's address changed since.
       @link.fail!("different_file")
-    end
-
-    def keep_in_sure
-      @link.destroy!
-      @statement.reload.index_in_vector_store_later
     end
 
     # A statement moves with its account when someone changes household.

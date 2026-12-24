@@ -292,15 +292,20 @@ class AccountStatement < ApplicationRecord
     end
   end
 
-  # Deletes the statement, after its document in Paperless if the family chose that. When Paperless
-  # refuses, the statement stays and Paperless's error is raised.
+  # Deletes the statement, and its document in Paperless if the family chose that. When Paperless
+  # refuses, the statement stays and Paperless's error is raised. The locks make an import or an
+  # upload that starts meanwhile wait, and the document goes last, because it can't be rolled back.
   def remove
-    raise PaperlessLink::StillUploading if paperless_link&.uploading?
+    with_lock do
+      link = paperless_link&.lock!
+      raise PaperlessLink::StillUploading if link&.uploading?
 
-    if deletes_paperless_document?
-      PaperlessConnection::Trash.new(paperless_link.paperless_connection).delete(paperless_link.document_id, checksum: content_sha256)
+      trash_document = deletes_paperless_document?
+      next false unless destroy
+
+      PaperlessConnection::Trash.new(link.paperless_connection).delete(link.document_id, checksum: content_sha256) if trash_document
+      true
     end
-    destroy
   end
 
   # An import keeps its statement, and so the document.

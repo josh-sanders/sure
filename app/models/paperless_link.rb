@@ -24,9 +24,11 @@ class PaperlessLink < ApplicationRecord
 
   scope :unfinished, -> { where(status: %w[pending failed]) }
 
-  # Only the first job to send may do so, because Paperless would file the document twice.
+  # Only the first job to send may do so, because Paperless would file the document twice. The
+  # household is checked again here, because the statement may have moved since the job loaded it.
   def claim_sending
-    claimed = self.class.pending.where(id:, submitted_at: nil).update_all(submitted_at: Time.current, updated_at: Time.current, error: nil) == 1
+    own_statements = AccountStatement.where(family_id: paperless_connection.family_id)
+    claimed = self.class.pending.where(id:, submitted_at: nil, account_statement_id: own_statements.select(:id)).update_all(submitted_at: Time.current, updated_at: Time.current, error: nil) == 1
     reload if claimed
     claimed
   end
@@ -34,19 +36,24 @@ class PaperlessLink < ApplicationRecord
   # Paperless is down. The upload goes on by itself once it's back; until then Sure's copy is searchable.
   def wait_for_paperless!
     already_waiting = waiting?
-    return unless update_unless_moved_on(error: "unavailable", updated_at: Time.current)
+    return unless unless_moved_on { update!(error: "unavailable", updated_at: Time.current) }
 
     account_statement.index_in_vector_store_later unless already_waiting
   end
 
   # reason: a key of paperless.errors.
   def fail!(reason)
-    return unless update_unless_moved_on(status: "failed", error: reason, task_id: nil, submitted_at: nil)
+    return unless unless_moved_on { update!(status: "failed", error: reason, task_id: nil, submitted_at: nil) }
 
     account_statement.index_in_vector_store_later
     DebugLogEntry.capture(category: "documents", level: "warn", message: "Saving a statement to Paperless failed: #{reason}",
                           source: self.class.name, provider_key: "paperless", family: account_statement.family,
                           metadata: { account_statement_id:, error: reason })
+  end
+
+  # The file stays in Sure after all.
+  def drop!
+    account_statement.reload.index_in_vector_store_later if unless_moved_on { destroy! }
   end
 
   def waiting? = pending? && error?
@@ -86,9 +93,9 @@ class PaperlessLink < ApplicationRecord
 
   private
     # False when another job finished the upload meanwhile, or started sending it.
-    def update_unless_moved_on(attributes)
+    def unless_moved_on
       known_submission = submitted_at_in_database
-      reload.with_lock { pending? && submitted_at == known_submission && update!(attributes) }
+      reload.with_lock { pending? && submitted_at == known_submission && yield }
     end
 
     def stalled? = pending? && updated_at < STALLED_AFTER.ago

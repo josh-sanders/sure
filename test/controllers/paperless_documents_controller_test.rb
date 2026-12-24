@@ -154,6 +154,17 @@ class PaperlessDocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", retry_upload_account_statement_path(statement), count: 0
   end
 
+  test "an upload whose job was lost can be tried again, without saying it failed" do
+    connect_paperless(@family).update!(save_new_statements: true)
+    file = uploaded_file(filename: "a.csv", content_type: "text/csv", content: "a,b\n1,2\n")
+    statement = AccountStatement.create_from_upload!(family: @family, account: nil, file:, uploader: users(:family_admin))
+    statement.paperless_link.update!(updated_at: 2.hours.ago)
+
+    get account_statement_url(statement)
+    assert_select "p", I18n.t("account_statements.file_status.uploading_hint")
+    assert_select "form[action=?]", retry_upload_account_statement_path(statement)
+  end
+
   test "says why a statement was kept" do
     connect_paperless(@family).update!(delete_documents: true)
     statement = add(1)

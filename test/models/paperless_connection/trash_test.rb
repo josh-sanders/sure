@@ -19,7 +19,7 @@ class PaperlessConnection::TrashTest < ActiveSupport::TestCase
     assert_not_requested @deletes
   end
 
-  test "removing a statement moves its document to the trash first" do
+  test "removing a statement moves its document to the trash" do
     assert add(7).remove
 
     assert_requested :delete, "#{PAPERLESS_URL}/api/documents/7/"
@@ -53,6 +53,26 @@ class PaperlessConnection::TrashTest < ActiveSupport::TestCase
 
     assert_not statement.remove
     assert_not_requested @deletes
+  end
+
+  test "the statement goes before its document, so an import that keeps one keeps both" do
+    statement = add(7)
+    stub_request(:delete, "#{PAPERLESS_URL}/api/documents/7/").to_return do
+      assert_not AccountStatement.exists?(statement.id)
+      { status: 204 }
+    end
+
+    assert statement.remove
+  end
+
+  test "a statement loaded before its upload was sent can't be removed" do
+    @connection.update!(save_new_statements: true)
+    file = uploaded_file(filename: "a.csv", content_type: "text/csv", content: "a,b\n1,2\n")
+    statement = AccountStatement.create_from_upload!(family: @family, account: nil, file:, uploader: nil)
+    statement.paperless_link.wait_for_paperless!
+    assert PaperlessLink.find(statement.paperless_link.id).claim_sending
+
+    assert_raises(PaperlessLink::StillUploading) { statement.remove }
   end
 
   test "a statement can't be removed while its file is on the way to Paperless" do

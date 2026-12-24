@@ -36,7 +36,7 @@
       </div>
       <% if @statement.paperless_link&.can_retry? %>
         <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p class="text-sm text-secondary"><%= safe_join([ t("account_statements.file_status.upload_failed_hint"), @statement.paperless_link.error_message ].compact, " ") %></p>
+          <p class="text-sm text-secondary"><%= safe_join([ account_statement_file_status_hint(@statement), @statement.paperless_link.error_message ].compact, " ") %></p>
           <% if @can_manage_statement %>
             <%= render DS::Button.new(text: t(".retry_upload"), variant: "secondary", size: "sm", href: retry_upload_account_statement_path(@statement), method: :post) %>
           <% end %>

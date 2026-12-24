@@ -150,6 +150,44 @@ class PaperlessLink::UploadTest < ActiveSupport::TestCase
     assert_equal [ "ready", 21 ], late.reload.values_at(:status, :document_id)
   end
 
+  test "a late job can't drop a finished upload when saving is turned off" do
+    statement = upload_statement
+    late = PaperlessLink.find_by!(account_statement: statement)
+    stub_matching_files(31)
+    stub_paperless_document(31, file: @content, filename: "same.csv", content_type: "text/csv")
+    advance(statement)
+    @connection.update!(save_new_statements: false)
+    PaperlessLink::Upload.new(late).advance
+
+    assert_equal [ "ready", 31 ], PaperlessLink.find_by!(account_statement: statement).values_at(:status, :document_id)
+  end
+
+  test "an upload that failed meanwhile keeps its search copy" do
+    statement = submitted_statement
+    stub_task("success", document_ids: [ 21 ])
+    stub_paperless_document(21, file: @content, filename: statement.filename, content_type: "text/csv")
+    stub_request(:get, "#{PAPERLESS_URL}/api/documents/21/metadata/").to_return do
+      PaperlessLink.find_by!(account_statement: statement).fail!("timed_out")
+      paperless_json(original_checksum: Digest::SHA256.hexdigest(@content))
+    end
+    AccountStatement.any_instance.expects(:remove_vector_store_document).never
+    advance(statement)
+
+    assert_failed statement, "timed_out"
+  end
+
+  test "a file checked at an address that has changed since stays in Sure" do
+    statement = submitted_statement
+    stub_task("success", document_ids: [ 21 ])
+    stub_request(:get, "#{PAPERLESS_URL}/api/documents/21/metadata/").to_return do
+      PaperlessConnection.where(id: @connection.id).update_all(url: "https://new.example.test")
+      paperless_json(original_checksum: Digest::SHA256.hexdigest(@content))
+    end
+    advance(statement)
+
+    assert_failed statement, "different_file"
+  end
+
   test "an upload whose job stopped while sending is given up, not sent again" do
     statement = upload_statement
     statement.paperless_link.update!(submitted_at: 1.minute.ago)
@@ -271,6 +309,17 @@ class PaperlessLink::UploadTest < ActiveSupport::TestCase
 
     assert_nil PaperlessLink.find_by(account_statement: statement)
     assert_not_requested :any, /paperless/
+  end
+
+  test "a statement that moves household after its job loaded it isn't sent" do
+    statement = upload_statement
+    upload = PaperlessLink::Upload.new(PaperlessLink.find_by!(account_statement: statement))
+    AccountStatement.where(id: statement.id).update_all(family_id: families(:empty).id)
+    post = stub_upload
+    upload.advance
+
+    assert_not_requested post
+    assert AccountStatement.find(statement.id).original_file.attached?
   end
 
   test "a failed upload whose statement moved household stays in Sure when tried again" do
