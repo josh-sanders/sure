@@ -1,0 +1,44 @@
+---
+zh-CN:
+  activerecord:
+    attributes:
+      paperless_connection:
+        token: API 令牌
+        url: Paperless 地址
+    errors:
+      models:
+        paperless_connection:
+          attributes:
+            base:
+              missing_permissions: Sure 的 Paperless 用户需要先拥有以下权限：%{permissions}。
+            token:
+              blank: 是连接此地址所必需的
+            url:
+              different_server: 是与保存您已关联对账单的服务器不同的 Paperless 服务器
+              invalid: 必须是普通网址，例如 https://paperless.example.com
+  paperless:
+    errors:
+      bad_request: Paperless 无法理解此请求。
+      blocked_address: Sure 无权连接此 Paperless 地址。
+      different_file: Paperless 中的文档与此对账单的文件不是同一个文件。
+      file_too_large: 此文件超过了 Sure 或 Paperless 前端服务器的大小限制。
+      forbidden: Sure 的 Paperless 用户没有执行此操作的权限。
+      login_page: Paperless 返回了重定向或网页，而不是数据。如果您的服务器需要，请检查地址是否以 https 开头，并确认没有登录页面拦截
+        API 请求。
+      not_connected: Paperless 未连接。
+      not_found: 此文档已不在 Paperless 中，或 Sure 无法再访问它。
+      outcome_unknown: 文件发送过程中连接中断，因此它可能已进入 Paperless，也可能没有。
+      rejected: Paperless 没有将其归档为一份文档。
+      tag_not_found: 上传标签已不在 Paperless 中。请在“对账单库”中重新设置。
+      timed_out: Paperless 未能在 30 分钟内完成归档。
+      unauthorized: Paperless 不接受此 API 令牌。
+      unavailable: 无法连接到 Paperless。
+      unsupported_version: 此 Paperless 版本不提供 API 第 10 版。Sure 需要 Paperless-ngx 3.0
+        或更高版本。
+    permissions:
+      add_document: 添加文档
+      add_tag: 添加标签
+      delete_document: 删除文档
+      view_paperlesstask: 查看任务
+      view_tag: 查看标签
+      view_uisettings: 查看 UI 设置

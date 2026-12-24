@@ -1,0 +1,19 @@
+---
+nb:
+  paperless_documents:
+    create:
+      invalid_file: Bare PDF-, CSV- og XLSX-filer under størrelsesgrensen kan legges
+        til som kontoutskrifter.
+      success: Kontoutskrift lagt til fra Paperless.
+    index:
+      add: Legg til
+      add_document: Legg til %{title}
+      added: Lagt til
+      empty: Fant ingen dokumenter.
+      for_account: Legger til en kontoutskrift på %{account}. Filen blir liggende
+        i Paperless.
+      for_inbox: Legger til en kontoutskrift i innboksen. Filen blir liggende i Paperless.
+      search: Søk
+      search_placeholder: Søk i Paperless
+      title: Legg til fra Paperless
+      unsupported: Ikke en PDF, CSV eller XLSX

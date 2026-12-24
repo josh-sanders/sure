@@ -1,0 +1,80 @@
+---
+ca:
+  paperless_connections:
+    choose_tag:
+      success: S'ha trobat a Paperless.
+    create_tag:
+      success: S'ha creat a Paperless.
+    destroy:
+      success: Paperless desconnectat.
+    documents_deleted:
+      one: Això també mou 1 document de Paperless a la paperera de Paperless.
+      other: Això també mou %{count} documents de Paperless a la paperera de Paperless.
+    options:
+      delete_documents: Suprimeix també de Paperless
+      delete_documents_hint: Suprimir un extracte a Sure mou el seu document a la
+        paperera de Paperless. Desactivat, el document es queda.
+      delete_with_family: Inclou els restabliments i la supressió de comptes
+      delete_with_family_hint: Restablir o suprimir les dades de la teva família
+        a Sure també mou a la paperera de Paperless tots els documents enllaçats.
+      description: El que Sure pot afegir a Paperless o suprimir-hi. Amb tot desactivat,
+        Sure només llegeix.
+      reuse_identical_files: Reutilitza els fitxers idèntics
+      reuse_identical_files_hint: Abans de pujar un fitxer, Sure busca el mateix
+        fitxer a Paperless i l'enllaça en lloc d'afegir-hi una còpia.
+      save_new_statements: Desa els extractes nous a Paperless
+      save_new_statements_hint: Els fitxers pujats a Sure passen a Paperless. Sure
+        elimina la seva pròpia còpia quan Paperless ha arxivat exactament el mateix
+        fitxer.
+      success: Configuració desada.
+      title: Afegir i suprimir
+    paperless_connection:
+      connect: Connecta
+      description: Guarda els extractes al teu propi servidor de Paperless-ngx en lloc d'emmagatzemar-los de nou a Sure. Sure conserva el compte, el període, els saldos i la conciliació. Els rebuts i altres fitxers pujats es queden a l'emmagatzematge propi de Sure.
+      how_access: Sure pot fer servir tots els documents que el seu usuari de Paperless
+        pot veure. Crea un usuari de Paperless separat, sense permisos d'administrador,
+        per a Sure i comparteix-hi només els documents financers.
+      how_assistant: Quan l'assistent cerca o llegeix documents, el text coincident
+        de Paperless s'envia al model d'IA que la teva família fa servir per al
+        xat, i es queda a l'historial d'aquest xat.
+      how_it_works: Què pot veure Sure
+      how_owner: Paperless mostra els documents sense propietari a tots els usuaris.
+        Assigna un propietari a cada document que Sure no hauria de veure.
+      how_version: Sure està pensat i provat per a la versió %{version} de l'API
+        de Paperless, que necessita Paperless-ngx 3.0 o posterior.
+      save: Desa
+      title: Paperless-ngx
+      token_hint: A Paperless, inicia la sessió com a usuari de Sure, obre Perfil
+        i copia el token d'autenticació de l'API.
+      token_label: Token d'API
+      token_saved: Desat. Deixa-ho en blanc per conservar-lo.
+      url_label: Adreça de Paperless
+    status:
+      checked: Comprovat fa %{time}
+      disconnect: Desconnecta
+      disconnect_body: Els extractes afegits des de Paperless es queden a Sure,
+        però els seus fitxers no s'obriran fins que tornis a connectar. A Paperless
+        no canvia res.
+      disconnect_title: Desconnectar Paperless?
+      disconnected: Paperless està desconnectat. Introdueix el token d'API per tornar
+        a connectar-lo.
+      documents:
+        one: Connectat. Sure pot veure 1 document.
+        other: Connectat. Sure pot veure %{count} documents.
+      superuser: Aquest token pertany a un superusuari de Paperless, així que Sure
+        pot veure tots els documents. Fes servir un usuari separat, sense permisos
+        d'administrador.
+      test: Prova la connexió
+    test:
+      success: Paperless funciona.
+    update:
+      success: Paperless connectat.
+    upload_tag:
+      create: Crea l'etiqueta a Paperless
+      hint: Opcional. Un fitxer que ja és a Paperless s'enllaça sense l'etiqueta. Sure
+        només pot trobar les etiquetes que el seu usuari de Paperless pot veure.
+      label: Etiqueta per a les pujades
+      not_found: Sure no troba aquesta etiqueta a Paperless, així que encara no s'ha desat.
+      placeholder: Cap etiqueta
+      tagged: Sure afegeix aquesta etiqueta a cada document que puja.
+      untagged: Les pujades no porten cap etiqueta.

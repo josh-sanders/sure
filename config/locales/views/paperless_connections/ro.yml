@@ -1,0 +1,83 @@
+---
+ro:
+  paperless_connections:
+    choose_tag:
+      success: Găsită în Paperless.
+    create_tag:
+      success: Creată în Paperless.
+    destroy:
+      success: Paperless deconectat.
+    documents_deleted:
+      few: Aceasta mută și %{count} documente Paperless în coșul de gunoi al Paperless.
+      one: Aceasta mută și 1 document din Paperless în coșul de gunoi al Paperless.
+      other: Aceasta mută și %{count} de documente din Paperless în coșul de gunoi
+        al Paperless.
+    options:
+      delete_documents: Șterge și din Paperless
+      delete_documents_hint: Ștergerea unui extras de cont în Sure mută documentul
+        său în coșul de gunoi din Paperless. Dezactivat, documentul rămâne.
+      delete_with_family: Include resetările și ștergerea contului
+      delete_with_family_hint: Resetarea sau ștergerea datelor familiei tale din
+        Sure mută și fiecare document asociat în coșul de gunoi din Paperless.
+      description: Ce poate adăuga Sure în Paperless sau șterge acolo. Cu totul
+        dezactivat, Sure doar citește.
+      reuse_identical_files: Refolosește fișierele identice
+      reuse_identical_files_hint: Înainte de încărcare, Sure caută același fișier
+        în Paperless și îl asociază în loc să adauge o copie.
+      save_new_statements: Salvează extrasele noi în Paperless
+      save_new_statements_hint: Fișierele încărcate în Sure se mută în Paperless.
+        Sure își șterge propria copie după ce Paperless a salvat exact același fișier.
+      success: Setările au fost salvate.
+      title: Adăugare și ștergere
+    paperless_connection:
+      connect: Conectează
+      description: Păstrează extrasele de cont pe propriul tău server Paperless-ngx, în loc să le stochezi din nou în Sure. Sure păstrează contul, perioada, soldurile și reconcilierea. Chitanțele și celelalte fișiere încărcate rămân în spațiul de stocare propriu al Sure.
+      how_access: Sure poate folosi orice document pe care îl poate vedea utilizatorul
+        său Paperless. Creează un utilizator Paperless separat, fără drepturi de
+        administrator, pentru Sure și împărtășește-i doar documente financiare.
+      how_assistant: Când asistentul caută sau citește documente, textul potrivit
+        din Paperless ajunge la modelul AI pe care familia ta îl folosește pentru
+        chat și rămâne în istoricul acelui chat.
+      how_it_works: Ce poate vedea Sure
+      how_owner: Paperless arată documentele fără proprietar tuturor utilizatorilor.
+        Atribuie un proprietar fiecărui document pe care Sure nu ar trebui să-l
+        vadă.
+      how_version: Sure este construit și testat pentru versiunea %{version} a API-ului
+        Paperless, care necesită Paperless-ngx 3.0 sau mai nou.
+      save: Salvează
+      title: Paperless-ngx
+      token_hint: În Paperless, autentifică-te ca utilizatorul Sure, deschide Profilul
+        meu și copiază tokenul de autentificare API.
+      token_label: Token API
+      token_saved: Salvat. Lasă câmpul gol pentru a-l păstra.
+      url_label: Adresa Paperless
+    status:
+      checked: Verificat acum %{time}
+      disconnect: Deconectează
+      disconnect_body: Extrasele de cont adăugate din Paperless rămân în Sure, dar
+        fișierele lor nu se vor deschide până nu te reconectezi. Nimic nu se schimbă
+        în Paperless.
+      disconnect_title: Deconectezi Paperless?
+      disconnected: Paperless este deconectat. Introdu tokenul API pentru a te reconecta.
+      documents:
+        few: Conectat. Sure poate vedea %{count} documente.
+        one: Conectat. Sure poate vedea 1 document.
+        other: Conectat. Sure poate vedea %{count} de documente.
+      superuser: Acest token aparține unui superutilizator Paperless, deci Sure
+        poate vedea fiecare document. Folosește în schimb un utilizator separat,
+        fără drepturi de administrator.
+      test: Testează conexiunea
+    test:
+      success: Paperless funcționează.
+    update:
+      success: Paperless conectat.
+    upload_tag:
+      create: Creează eticheta în Paperless
+      hint: Opțional. Un fișier care este deja în Paperless este asociat fără etichetă.
+        Sure găsește doar etichetele pe care le poate vedea utilizatorul său Paperless.
+      label: Etichetă pentru încărcări
+      not_found: Sure nu găsește această etichetă în Paperless, așa că nu este salvată
+        încă.
+      placeholder: Fără etichetă
+      tagged: Sure adaugă această etichetă la fiecare document pe care îl încarcă.
+      untagged: Încărcările nu primesc etichetă.

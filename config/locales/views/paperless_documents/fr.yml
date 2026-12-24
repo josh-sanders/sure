@@ -1,0 +1,18 @@
+---
+fr:
+  paperless_documents:
+    create:
+      invalid_file: Seuls les fichiers PDF, CSV et XLSX sous la limite de taille peuvent
+        être ajoutés comme relevés.
+      success: Relevé ajouté depuis Paperless.
+    index:
+      add: Ajouter
+      add_document: Ajouter %{title}
+      added: Ajouté
+      empty: Aucun document trouvé.
+      for_account: Ajoute un relevé à %{account}. Le fichier reste dans Paperless.
+      for_inbox: Ajoute un relevé à la boîte de réception. Le fichier reste dans Paperless.
+      search: Rechercher
+      search_placeholder: Rechercher dans Paperless
+      title: Ajouter depuis Paperless
+      unsupported: Ni PDF, ni CSV, ni XLSX

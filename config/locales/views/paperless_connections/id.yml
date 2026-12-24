@@ -1,0 +1,78 @@
+---
+id:
+  paperless_connections:
+    choose_tag:
+      success: Ditemukan di Paperless.
+    create_tag:
+      success: Dibuat di Paperless.
+    destroy:
+      success: Paperless diputuskan.
+    documents_deleted:
+      one: Ini juga memindahkan 1 dokumen Paperless ke tempat sampah Paperless.
+      other: Ini juga memindahkan %{count} dokumen Paperless ke tempat sampah Paperless.
+    options:
+      delete_documents: Hapus juga dari Paperless
+      delete_documents_hint: Menghapus rekening koran di Sure memindahkan dokumennya
+        ke tempat sampah di Paperless. Jika mati, dokumen tetap ada.
+      delete_with_family: Sertakan reset dan penghapusan akun
+      delete_with_family_hint: Mereset atau menghapus data keluarga Anda di Sure
+        juga memindahkan setiap dokumen tertaut ke tempat sampah di Paperless.
+      description: Apa yang boleh ditambahkan Sure ke Paperless atau dihapus dari
+        sana. Jika semua opsi mati, Sure hanya membaca.
+      reuse_identical_files: Gunakan ulang berkas yang sama
+      reuse_identical_files_hint: Sebelum mengunggah, Sure mencari berkas yang sama
+        di Paperless dan menautkannya alih-alih menambahkan salinan.
+      save_new_statements: Simpan rekening koran baru ke Paperless
+      save_new_statements_hint: Berkas yang diunggah ke Sure dipindahkan ke Paperless.
+        Sure menghapus salinannya sendiri setelah Paperless mengarsipkan berkas
+        yang persis sama.
+      success: Pengaturan disimpan.
+      title: Menambah dan menghapus
+    paperless_connection:
+      connect: Hubungkan
+      description: Simpan rekening koran di server Paperless-ngx Anda sendiri, alih-alih menyimpannya lagi di Sure. Sure tetap menyimpan akun, periode, saldo, dan rekonsiliasi. Struk dan file unggahan lainnya tetap berada di penyimpanan file milik Sure.
+      how_access: Sure dapat menggunakan setiap dokumen yang dapat dilihat pengguna
+        Paperless-nya. Buat pengguna Paperless terpisah yang bukan admin untuk Sure,
+        dan bagikan hanya dokumen keuangan kepadanya.
+      how_assistant: Saat asisten mencari atau membaca dokumen, teks yang cocok
+        dari Paperless dikirim ke model AI yang digunakan keluarga Anda untuk obrolan,
+        dan tetap tersimpan di riwayat obrolan tersebut.
+      how_it_works: Apa yang dapat dilihat Sure
+      how_owner: Paperless menampilkan dokumen tanpa pemilik kepada setiap pengguna.
+        Beri setiap dokumen pemilik jika Sure tidak boleh melihatnya.
+      how_version: Sure dibuat dan diuji untuk API Paperless versi %{version}, yang
+        memerlukan Paperless-ngx 3.0 atau lebih baru.
+      save: Simpan
+      title: Paperless-ngx
+      token_hint: Di Paperless, masuk sebagai pengguna Sure, buka Profil Saya, lalu
+        salin token autentikasi API.
+      token_label: Token API
+      token_saved: Tersimpan. Kosongkan untuk mempertahankannya.
+      url_label: Alamat Paperless
+    status:
+      checked: Diperiksa %{time} yang lalu
+      disconnect: Putuskan
+      disconnect_body: Rekening koran yang ditambahkan dari Paperless tetap ada
+        di Sure, tetapi berkasnya tidak dapat dibuka sampai Anda menghubungkan lagi.
+        Tidak ada yang berubah di Paperless.
+      disconnect_title: Putuskan Paperless?
+      disconnected: Paperless terputus. Masukkan token API untuk terhubung lagi.
+      documents:
+        one: Terhubung. Sure dapat melihat 1 dokumen.
+        other: Terhubung. Sure dapat melihat %{count} dokumen.
+      superuser: Token ini milik superuser Paperless, sehingga Sure dapat melihat
+        setiap dokumen. Gunakan pengguna terpisah yang bukan admin.
+      test: Uji koneksi
+    test:
+      success: Paperless berfungsi.
+    update:
+      success: Paperless terhubung.
+    upload_tag:
+      create: Buat tag di Paperless
+      hint: Opsional. Berkas yang sudah ada di Paperless ditautkan tanpa tag ini. Sure
+        hanya dapat menemukan tag yang boleh dilihat pengguna Paperless-nya.
+      label: Tag untuk unggahan
+      not_found: Sure tidak dapat menemukan tag ini di Paperless, jadi tag belum disimpan.
+      placeholder: Tanpa tag
+      tagged: Sure menambahkan tag ini ke setiap dokumen yang diunggahnya.
+      untagged: Unggahan tidak diberi tag.

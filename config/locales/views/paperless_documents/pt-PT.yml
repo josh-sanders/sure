@@ -1,0 +1,18 @@
+---
+pt-PT:
+  paperless_documents:
+    create:
+      invalid_file: Só é possível adicionar como extratos ficheiros PDF, CSV e XLSX
+        dentro do limite de tamanho.
+      success: Extrato adicionado do Paperless.
+    index:
+      add: Adicionar
+      add_document: Adicionar %{title}
+      added: Adicionado
+      empty: Não foram encontrados documentos.
+      for_account: Adiciona um extrato a %{account}. O ficheiro continua no Paperless.
+      for_inbox: Adiciona um extrato à caixa de entrada. O ficheiro continua no Paperless.
+      search: Pesquisar
+      search_placeholder: Pesquisar no Paperless
+      title: Adicionar do Paperless
+      unsupported: Não é PDF, CSV nem XLSX

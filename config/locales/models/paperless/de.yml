@@ -1,0 +1,52 @@
+---
+de:
+  activerecord:
+    attributes:
+      paperless_connection:
+        token: API-Token
+        url: Paperless-Adresse
+    errors:
+      models:
+        paperless_connection:
+          attributes:
+            base:
+              missing_permissions: 'Der Paperless-Benutzer von Sure braucht zuerst
+                diese Berechtigungen: %{permissions}.'
+            token:
+              blank: wird benötigt, um sich mit dieser Adresse zu verbinden
+            url:
+              different_server: ist ein anderer Paperless-Server als der, auf dem
+                deine verknüpften Kontoauszüge liegen
+              invalid: muss eine einfache Webadresse sein, zum Beispiel https://paperless.example.com
+  paperless:
+    errors:
+      bad_request: Paperless konnte diese Anfrage nicht verarbeiten.
+      blocked_address: Sure darf sich nicht mit dieser Paperless-Adresse verbinden.
+      different_file: Das Dokument in Paperless ist nicht dieselbe Datei wie die dieses
+        Kontoauszugs.
+      file_too_large: Diese Datei überschreitet das Größenlimit von Sure oder des
+        Servers vor Paperless.
+      forbidden: Der Paperless-Benutzer von Sure darf das nicht.
+      login_page: Paperless hat mit einer Weiterleitung oder einer Webseite statt
+        mit Daten geantwortet. Prüfe, ob die Adresse mit https beginnt, falls dein
+        Server das braucht, und ob keine Anmeldeseite API-Anfragen blockiert.
+      not_connected: Paperless ist nicht verbunden.
+      not_found: Dieses Dokument ist nicht mehr in Paperless, oder Sure kann es nicht
+        mehr sehen.
+      outcome_unknown: Die Verbindung ist abgebrochen, während die Datei gesendet
+        wurde. Das Dokument ist eventuell in Paperless angekommen, eventuell nicht.
+      rejected: Paperless hat es nicht als ein einziges Dokument abgelegt.
+      tag_not_found: Der Tag für hochgeladene Dateien ist nicht mehr in Paperless. Leg ihn
+        im Kontoauszug-Tresor neu fest.
+      timed_out: Paperless hat das Ablegen nicht innerhalb von 30 Minuten abgeschlossen.
+      unauthorized: Paperless hat den API-Token nicht akzeptiert.
+      unavailable: Paperless ist nicht erreichbar.
+      unsupported_version: Diese Paperless-Version bietet API-Version 10 nicht an.
+        Sure braucht Paperless-ngx 3.0 oder neuer.
+    permissions:
+      add_document: Dokumente hinzufügen
+      add_tag: Tags hinzufügen
+      delete_document: Dokumente löschen
+      view_paperlesstask: Aufgaben anzeigen
+      view_tag: Tags anzeigen
+      view_uisettings: UI-Einstellungen anzeigen

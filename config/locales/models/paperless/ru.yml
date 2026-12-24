@@ -1,0 +1,50 @@
+---
+ru:
+  activerecord:
+    attributes:
+      paperless_connection:
+        token: API-токен
+        url: Адрес Paperless
+    errors:
+      models:
+        paperless_connection:
+          attributes:
+            base:
+              missing_permissions: 'Пользователю Paperless для Sure сначала нужны
+                эти права: %{permissions}.'
+            token:
+              blank: нужен, чтобы подключиться к этому адресу
+            url:
+              different_server: это другой сервер Paperless, не тот, где хранятся
+                ваши связанные выписки
+              invalid: должен быть обычным веб-адресом, например https://paperless.example.com
+  paperless:
+    errors:
+      bad_request: Paperless не смог обработать этот запрос.
+      blocked_address: Sure не может подключиться к этому адресу Paperless.
+      different_file: Документ в Paperless — не тот же файл, что и эта выписка.
+      file_too_large: Файл превышает ограничение по размеру в Sure или на сервере
+        перед Paperless.
+      forbidden: У пользователя Paperless для Sure нет на это прав.
+      login_page: Paperless ответил перенаправлением или веб-страницей вместо данных.
+        Проверьте, что адрес начинается с https, если этого требует сервер, и что
+        никакая страница входа не блокирует запросы к API.
+      not_connected: Paperless не подключён.
+      not_found: Этого документа больше нет в Paperless или Sure его больше не видит.
+      outcome_unknown: Соединение оборвалось во время отправки файла, поэтому он может
+        быть в Paperless, а может и не быть.
+      rejected: Paperless не сохранил это как один документ.
+      tag_not_found: Тега для загрузок больше нет в Paperless. Задайте его снова в разделе
+        «Хранилище выписок».
+      timed_out: Paperless не завершил сохранение за 30 минут.
+      unauthorized: Paperless не принял API-токен.
+      unavailable: Не удалось связаться с Paperless.
+      unsupported_version: Эта версия Paperless не поддерживает версию 10 API. Sure
+        требуется Paperless-ngx 3.0 или новее.
+    permissions:
+      add_document: Добавление документов
+      add_tag: Добавление тегов
+      delete_document: Удаление документов
+      view_paperlesstask: Просмотр задач
+      view_tag: Просмотр тегов
+      view_uisettings: Просмотр настроек интерфейса

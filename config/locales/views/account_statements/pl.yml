@@ -36,9 +36,27 @@ pl:
         other: Przesłano %{count} wyciągów.
     destroy:
       failure: Nie można usunąć wyciągu.
+      paperless_failure: Wyciąg został zachowany, ponieważ jego dokumentu nie udało się
+        usunąć z Paperless. %{error}
+      still_uploading: Plik tego wyciągu nadal jest wysyłany do Paperless. Spróbuj ponownie
+        za chwilę.
       success: Wyciąg usunięty.
+    file_status:
+      missing: Brak
+      missing_hint: Sure nie może już znaleźć tego pliku. Szczegóły wyciągu zostały zachowane.
+      unavailable: Niedostępny
+      unavailable_hint: Sure nie może teraz połączyć się z Paperless rodziny.
+      upload_failed: Nie ma w Paperless
+      upload_failed_hint: Zapisanie tego pliku w Paperless nie powiodło się, więc nadal
+        jest w Sure.
+      uploading: Wysyłanie
+      uploading_hint: Paperless archiwizuje ten dokument. Sure przechowuje plik do zakończenia.
+      waiting: Oczekiwanie na Paperless
+      waiting_hint: Nie można połączyć się z Paperless, więc ten plik nadal jest w Sure.
+        Sure sam dalej próbuje.
     form:
       account_upload: Prześlij wyciąg
+      add_from_paperless: Dodaj z Paperless
       files_hint: PDF, CSV lub XLSX. Maks. %{max_size} MB na plik.
       files_label: Pliki wyciągów
       inbox_upload: Prześlij
@@ -73,6 +91,8 @@ pl:
       unavailable: Niesprawdzone
     reject:
       success: Odrzucono dopasowanie wyciągu.
+    retry_upload:
+      success: Ponowna próba zapisania tego pliku w Paperless.
     show:
       account_label: Konto
       account_last4_hint: Ostatnie cztery cyfry konta
@@ -80,6 +100,10 @@ pl:
       closing_balance: Saldo końcowe
       currency: Waluta
       delete: Usuń
+      delete_with_document: Usuń wyciąg i dokument
+      delete_with_document_body: To usuwa wyciąg z Sure i przenosi jego dokument do kosza
+        w Paperless.
+      delete_with_document_title: Usunąć wyciąg i dokument?
       difference: Różnica
       download: Pobierz
       institution_name_hint: Podpowiedź instytucji
@@ -96,6 +120,7 @@ pl:
       reconciliation_unavailable: Dodaj okres wyciągu oraz saldo początkowe lub końcowe,
         a następnie upewnij się, że Sure ma historię sald dla tych dat.
       reject: Odrzuć
+      retry_upload: Spróbuj ponownie
       save: Zapisz wyciąg
       statement_amount: Wyciąg
       suggested_account: 'Sugerowane konto to %{account} (ufność: %{confidence}).'

@@ -30,9 +30,29 @@ nb:
         other: '%{count} kontoutskrifter ble lastet opp.'
     destroy:
       failure: Kontoutskriften kunne ikke slettes.
+      paperless_failure: Kontoutskriften ble beholdt, fordi dokumentet ikke kunne slettes
+        fra Paperless. %{error}
+      still_uploading: Filen for denne kontoutskriften lastes fortsatt opp til Paperless.
+        Prøv igjen om litt.
       success: Kontoutskriften er slettet.
+    file_status:
+      missing: Mangler
+      missing_hint: Sure finner ikke denne filen lenger. Detaljene for kontoutskriften
+        beholdes.
+      unavailable: Utilgjengelig
+      unavailable_hint: Sure kan ikke nå husholdningens Paperless akkurat nå.
+      upload_failed: Ikke i Paperless
+      upload_failed_hint: Det mislyktes å lagre denne filen i Paperless, så den ligger
+        fortsatt i Sure.
+      uploading: Laster opp
+      uploading_hint: Paperless arkiverer dette dokumentet. Sure beholder filen til det
+        er ferdig.
+      waiting: Venter på Paperless
+      waiting_hint: Paperless kan ikke nås, så denne filen ligger fortsatt i Sure. Sure
+        prøver igjen av seg selv.
     form:
       account_upload: Last opp kontoutskrift
+      add_from_paperless: Legg til fra Paperless
       files_hint: PDF, CSV eller XLSX. Maks %{max_size} MB per fil.
       files_label: Kontoutskriftsfiler
       inbox_upload: Last opp
@@ -66,6 +86,8 @@ nb:
       unavailable: Ikke kontrollert
     reject:
       success: Forslaget om kobling av kontoutskriften er avvist.
+    retry_upload:
+      success: Prøver igjen å lagre denne filen i Paperless.
     show:
       account_label: Konto
       account_last4_hint: Kontonummerets fire siste sifre
@@ -73,6 +95,10 @@ nb:
       closing_balance: Utgående saldo
       currency: Valuta
       delete: Slett
+      delete_with_document: Slett kontoutskrift og dokument
+      delete_with_document_body: Dette sletter kontoutskriften fra Sure og flytter dokumentet
+        til papirkurven i Paperless.
+      delete_with_document_title: Slette kontoutskrift og dokument?
       difference: Differanse
       download: Last ned
       institution_name_hint: Hint om bank
@@ -88,6 +114,7 @@ nb:
       reconciliation_title: Avstemming
       reconciliation_unavailable: Legg til en periode for kontoutskriften og inngående eller utgående saldo, og sørg for at Sure har saldohistorikk for disse datoene.
       reject: Avvis
+      retry_upload: Prøv igjen
       save: Lagre kontoutskrift
       statement_amount: Kontoutskrift
       suggested_account: Foreslått konto er %{account} (%{confidence} sikkerhet).

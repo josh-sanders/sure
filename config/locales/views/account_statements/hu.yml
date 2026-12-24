@@ -30,9 +30,28 @@ hu:
         other: "%{count} kimutatás feltöltve."
     destroy:
       failure: A kimutatást nem sikerült törölni.
+      paperless_failure: A kimutatás megmaradt, mert a dokumentumát nem sikerült törölni
+        a Paperlessből. %{error}
+      still_uploading: Ennek a kimutatásnak a fájlja még töltődik fel a Paperlessbe. Próbáld
+        újra egy pillanat múlva.
       success: Kimutatás törölve.
+    file_status:
+      missing: Hiányzik
+      missing_hint: A Sure már nem találja ezt a fájlt. A kimutatás adatai megmaradnak.
+      unavailable: Nem elérhető
+      unavailable_hint: A Sure most nem éri el a csoportod Paperlessét.
+      upload_failed: Nincs a Paperlessben
+      upload_failed_hint: A fájl Paperlessbe mentése sikertelen volt, ezért a fájl még
+        a Sure-ban van.
+      uploading: Feltöltés
+      uploading_hint: A Paperless éppen eltárolja ezt a dokumentumot. A Sure addig megtartja
+        a fájlt, amíg ez be nem fejeződik.
+      waiting: Várakozás a Paperlessre
+      waiting_hint: A Paperless nem érhető el, ezért ez a fájl még a Sure-ban van. A Sure
+        magától újra próbálkozik.
     form:
       account_upload: Kimutatás feltöltése
+      add_from_paperless: Hozzáadás a Paperlessből
       files_hint: PDF, CSV vagy XLSX. Maximum %{max_size} MB fájlonként.
       files_label: Kimutatásfájlok
       inbox_upload: Feltöltés
@@ -66,6 +85,8 @@ hu:
       unavailable: Nem ellenőrzött
     reject:
       success: Kimutatás-egyezési javaslat elutasítva.
+    retry_upload:
+      success: Újra próbáljuk a fájlt elmenteni a Paperlessbe.
     show:
       account_label: Számla
       account_last4_hint: Számla utolsó négy számjegye
@@ -73,6 +94,10 @@ hu:
       closing_balance: Záró egyenleg
       currency: Pénznem
       delete: Törlés
+      delete_with_document: Kimutatás és dokumentum törlése
+      delete_with_document_body: Ez törli a kimutatást a Sure-ból, a dokumentumát pedig
+        a Paperless lomtárába helyezi.
+      delete_with_document_title: Törlöd a kimutatást és a dokumentumot?
       difference: Különbség
       download: Letöltés
       institution_name_hint: Intézménynév-tipp
@@ -88,6 +113,7 @@ hu:
       reconciliation_title: Egyeztetés
       reconciliation_unavailable: Adj meg egy kimutatási időszakot és nyitó- vagy záróegyenleget, majd győződj meg arról, hogy a Sure rendelkezik egyenlegelőzményekkel ezekre a dátumokra.
       reject: Elutasítás
+      retry_upload: Újra
       save: Kimutatás mentése
       statement_amount: Kimutatás
       suggested_account: A javasolt számla %{account} (%{confidence} bizonyossággal).

@@ -31,9 +31,28 @@ ca:
         other: "%{count} extractes pujats."
     destroy:
       failure: No s'ha pogut eliminar l'extracte.
+      paperless_failure: L'extracte s'ha conservat perquè no s'ha pogut suprimir el seu
+        document de Paperless. %{error}
+      still_uploading: El fitxer d'aquest extracte encara s'està pujant a Paperless. Torna-ho
+        a provar d'aquí a un moment.
       success: Extracte eliminat.
+    file_status:
+      missing: No trobat
+      missing_hint: Sure ja no troba aquest fitxer. Les dades de l'extracte es conserven.
+      unavailable: No disponible
+      unavailable_hint: Ara mateix Sure no pot accedir al Paperless de la família.
+      upload_failed: No és a Paperless
+      upload_failed_hint: No s'ha pogut desar aquest fitxer a Paperless, així que encara
+        és a Sure.
+      uploading: Pujant
+      uploading_hint: Paperless està arxivant aquest document. Sure conserva el fitxer
+        fins que acabi.
+      waiting: Esperant Paperless
+      waiting_hint: No es pot accedir a Paperless, així que aquest fitxer encara és a
+        Sure. Sure ho segueix intentant per si sol.
     form:
       account_upload: Puja l'extracte
+      add_from_paperless: Afegeix des de Paperless
       files_hint: PDF, CSV o XLSX. Màxim %{max_size}MB per fitxer.
       files_label: Fitxers d'extracte
       inbox_upload: Puja
@@ -68,6 +87,8 @@ ca:
       unavailable: No comprovat
     reject:
       success: Coincidència d'extracte rebutjada.
+    retry_upload:
+      success: Tornant a intentar desar aquest fitxer a Paperless.
     show:
       account_label: Compte
       account_last4_hint: Últims quatre dígits del compte
@@ -75,6 +96,10 @@ ca:
       closing_balance: Saldo final
       currency: Divisa
       delete: Elimina
+      delete_with_document: Suprimeix l'extracte i el document
+      delete_with_document_body: Això suprimeix l'extracte de Sure i mou el seu document
+        a la paperera de Paperless.
+      delete_with_document_title: Suprimir l'extracte i el document?
       difference: Diferència
       download: Descarrega
       institution_name_hint: Pista de l'entitat
@@ -91,6 +116,7 @@ ca:
       reconciliation_unavailable: Afegeix un període d'extracte i un saldo inicial
         o final, i comprova que Sure tingui historial de saldos per a aquestes dates.
       reject: Rebutja
+      retry_upload: Torna-ho a provar
       save: Desa l'extracte
       statement_amount: Extracte
       suggested_account: El compte suggerit és %{account} (confiança %{confidence}).

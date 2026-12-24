@@ -1,0 +1,80 @@
+---
+hu:
+  paperless_connections:
+    choose_tag:
+      success: Megvan a Paperlessben.
+    create_tag:
+      success: Létrehozva a Paperlessben.
+    destroy:
+      success: A Paperless kapcsolata megszakítva.
+    documents_deleted:
+      one: Ez 1 Paperless-dokumentumot is a Paperless lomtárába helyez.
+      other: Ez %{count} Paperless-dokumentumot is a Paperless lomtárába helyez.
+    options:
+      delete_documents: Törlés a Paperlessből is
+      delete_documents_hint: Ha törölsz egy kimutatást a Sure-ban, a dokumentuma
+        a Paperless lomtárába kerül. Ha ez ki van kapcsolva, a dokumentum megmarad.
+      delete_with_family: Visszaállítások és fióktörlés is
+      delete_with_family_hint: Ha a Sure-ban visszaállítod vagy törlöd a csoportod
+        adatait, a hozzákapcsolt dokumentumok is a Paperless lomtárába kerülnek.
+      description: Mit adhat a Sure a Paperlesshez, és mit törölhet ott. Ha minden
+        ki van kapcsolva, a Sure csak olvas.
+      reuse_identical_files: Azonos fájlok újrahasználata
+      reuse_identical_files_hint: Feltöltés előtt a Sure megkeresi ugyanazt a fájlt
+        a Paperlessben, és ahelyett, hogy másolatot tenne, hozzákapcsolja.
+      save_new_statements: Új kimutatások mentése a Paperlessbe
+      save_new_statements_hint: A Sure-ba feltöltött fájlok a Paperlessbe kerülnek.
+        A Sure a saját másolatát akkor törli, ha a Paperless pontosan ugyanazt a
+        fájlt eltárolta.
+      success: Beállítások mentve.
+      title: Hozzáadás és törlés
+    paperless_connection:
+      connect: Csatlakozás
+      description: A kimutatásokat a saját Paperless-ngx kiszolgálódon tárold, ahelyett hogy újra eltárolnád a Sure-ban. A Sure megtartja a fiókot, az időszakot, az egyenlegeket és az egyeztetést. A nyugták és más feltöltött fájlok a Sure saját tárhelyén maradnak.
+      how_access: A Sure minden olyan dokumentumot használhat, amelyet a Paperless-felhasználója
+        lát. Hozz létre a Sure-nak külön, nem adminisztrátor Paperless-felhasználót,
+        és csak pénzügyi dokumentumokat oszd meg vele.
+      how_assistant: Amikor az asszisztens dokumentumokban keres vagy olvas, a Paperlessből
+        származó találati szöveg a csoportod csevegéséhez használt AI-modellhez
+        kerül, és a csevegés előzményeiben marad.
+      how_it_works: Mit láthat a Sure
+      how_owner: A Paperless a tulajdonos nélküli dokumentumokat minden felhasználónak
+        megmutatja. Adj minden dokumentumnak tulajdonost, ha a Sure nem láthatja.
+      how_version: A Sure a Paperless %{version} API-verziójához készült és azon
+        van tesztelve, ami Paperless-ngx 3.0 vagy újabb verziót igényel.
+      save: Mentés
+      title: Paperless-ngx
+      token_hint: Jelentkezz be a Paperlessbe a Sure felhasználójaként, nyisd meg
+        a Profilom menüpontot, és másold ki az API hitelesítési tokent.
+      token_label: API-token
+      token_saved: Mentve. Hagyd üresen, ha meg akarod tartani.
+      url_label: Paperless-cím
+    status:
+      checked: Ellenőrizve %{time} ezelőtt
+      disconnect: Kapcsolat bontása
+      disconnect_body: A Paperlessből hozzáadott kimutatások a Sure-ban maradnak,
+        de a fájljaik csak akkor nyílnak meg, ha újra csatlakozol. A Paperlessben
+        semmi nem változik.
+      disconnect_title: Bontod a kapcsolatot a Paperlesszel?
+      disconnected: A Paperless nincs csatlakoztatva. Add meg az API-tokent az újracsatlakozáshoz.
+      documents:
+        one: Csatlakoztatva. A Sure 1 dokumentumot lát.
+        other: Csatlakoztatva. A Sure %{count} dokumentumot lát.
+      superuser: Ez a token egy Paperless-szuperfelhasználóhoz tartozik, ezért a
+        Sure minden dokumentumot lát. Használj helyette külön, nem adminisztrátor
+        felhasználót.
+      test: Kapcsolat tesztelése
+    test:
+      success: A Paperless működik.
+    update:
+      success: A Paperless csatlakoztatva.
+    upload_tag:
+      create: Címke létrehozása a Paperlessben
+      hint: Nem kötelező. A Paperlessben már meglévő fájlt a Sure a címke nélkül kapcsolja
+        össze. A Sure csak azokat a címkéket találja meg, amelyeket a Paperless-felhasználója
+        láthat.
+      label: Feltöltések címkéje
+      not_found: A Sure nem találja ezt a címkét a Paperlessben, ezért még nincs elmentve.
+      placeholder: Nincs címke
+      tagged: A Sure minden feltöltött dokumentumhoz hozzáadja ezt a címkét.
+      untagged: A feltöltések nem kapnak címkét.

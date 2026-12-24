@@ -1,0 +1,33 @@
+---
+ro:
+  account_statements:
+    destroy:
+      paperless_failure: Extrasul de cont a fost păstrat, deoarece documentul său
+        nu a putut fi șters din Paperless. %{error}
+      still_uploading: Fișierul acestui extras de cont se încarcă încă în Paperless.
+        Încearcă din nou peste puțin timp.
+    file_status:
+      missing: Lipsă
+      missing_hint: Sure nu mai găsește acest fișier. Detaliile extrasului de cont
+        sunt păstrate.
+      unavailable: Indisponibil
+      unavailable_hint: Sure nu poate ajunge acum la Paperless al familiei.
+      upload_failed: Nu este în Paperless
+      upload_failed_hint: Salvarea acestui fișier în Paperless a eșuat, așa că este
+        încă în Sure.
+      uploading: Se încarcă
+      uploading_hint: Paperless salvează acest document. Sure păstrează fișierul până
+        când operațiunea se termină.
+      waiting: Se așteaptă Paperless
+      waiting_hint: Nu se poate stabili legătura cu Paperless, deci acest fișier este
+        încă în Sure. Sure încearcă singur în continuare.
+    form:
+      add_from_paperless: Adaugă din Paperless
+    retry_upload:
+      success: Se încearcă din nou salvarea acestui fișier în Paperless.
+    show:
+      delete_with_document: Șterge extrasul de cont și documentul
+      delete_with_document_body: Aceasta șterge extrasul de cont din Sure și mută
+        documentul său în coșul de gunoi din Paperless.
+      delete_with_document_title: Ștergi extrasul de cont și documentul?
+      retry_upload: Încearcă din nou

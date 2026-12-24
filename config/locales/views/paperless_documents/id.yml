@@ -1,0 +1,18 @@
+---
+id:
+  paperless_documents:
+    create:
+      invalid_file: Hanya berkas PDF, CSV, dan XLSX di bawah batas ukuran yang dapat
+        ditambahkan sebagai rekening koran.
+      success: Rekening koran ditambahkan dari Paperless.
+    index:
+      add: Tambah
+      add_document: Tambah %{title}
+      added: Ditambahkan
+      empty: Dokumen tidak ditemukan.
+      for_account: Menambahkan rekening koran ke %{account}. Berkas tetap ada di Paperless.
+      for_inbox: Menambahkan rekening koran ke kotak masuk. Berkas tetap ada di Paperless.
+      search: Cari
+      search_placeholder: Cari di Paperless
+      title: Tambah dari Paperless
+      unsupported: Bukan PDF, CSV, atau XLSX

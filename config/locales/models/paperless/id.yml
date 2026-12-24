@@ -1,0 +1,52 @@
+---
+id:
+  activerecord:
+    attributes:
+      paperless_connection:
+        token: Token API
+        url: Alamat Paperless
+    errors:
+      models:
+        paperless_connection:
+          attributes:
+            base:
+              missing_permissions: 'Pengguna Paperless milik Sure memerlukan izin
+                ini terlebih dahulu: %{permissions}.'
+            token:
+              blank: diperlukan untuk terhubung ke alamat ini
+            url:
+              different_server: adalah server Paperless yang berbeda dari server yang
+                menyimpan rekening koran tertaut Anda
+              invalid: harus berupa alamat web biasa, seperti https://paperless.example.com
+  paperless:
+    errors:
+      bad_request: Paperless tidak dapat memahami permintaan ini.
+      blocked_address: Sure tidak diizinkan terhubung ke alamat Paperless ini.
+      different_file: Dokumen di Paperless bukan berkas yang sama dengan rekening
+        koran ini.
+      file_too_large: Berkas ini melebihi batas ukuran Sure, atau batas server di
+        depan Paperless.
+      forbidden: Pengguna Paperless milik Sure tidak memiliki izin untuk ini.
+      login_page: Paperless menjawab dengan pengalihan atau halaman web, bukan data.
+        Periksa apakah alamat diawali https jika server Anda memerlukannya, dan pastikan
+        tidak ada halaman login yang memblokir permintaan API.
+      not_connected: Paperless belum terhubung.
+      not_found: Dokumen ini sudah tidak ada di Paperless, atau Sure tidak lagi dapat
+        melihatnya.
+      outcome_unknown: Koneksi terputus saat berkas dikirim, sehingga berkas mungkin
+        ada atau tidak ada di Paperless.
+      rejected: Paperless tidak mengarsipkannya sebagai satu dokumen.
+      tag_not_found: Tag untuk unggahan sudah tidak ada di Paperless. Atur lagi di Brankas
+        Rekening Koran.
+      timed_out: Paperless tidak selesai mengarsipkannya dalam 30 menit.
+      unauthorized: Paperless tidak menerima token API.
+      unavailable: Paperless tidak dapat dijangkau.
+      unsupported_version: Versi Paperless ini tidak menyediakan API versi 10. Sure
+        memerlukan Paperless-ngx 3.0 atau lebih baru.
+    permissions:
+      add_document: Tambah dokumen
+      add_tag: Tambah tag
+      delete_document: Hapus dokumen
+      view_paperlesstask: Lihat tugas
+      view_tag: Lihat tag
+      view_uisettings: Lihat pengaturan UI

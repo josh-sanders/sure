@@ -1,0 +1,51 @@
+---
+pt-PT:
+  activerecord:
+    attributes:
+      paperless_connection:
+        token: Token de API
+        url: Endereço do Paperless
+    errors:
+      models:
+        paperless_connection:
+          attributes:
+            base:
+              missing_permissions: 'O utilizador do Paperless do Sure precisa primeiro
+                destas permissões: %{permissions}.'
+            token:
+              blank: é necessário para ligar a este endereço
+            url:
+              different_server: é um servidor Paperless diferente do que guarda os
+                seus extratos associados
+              invalid: tem de ser um endereço web simples, como https://paperless.example.com
+  paperless:
+    errors:
+      bad_request: O Paperless não conseguiu compreender este pedido.
+      blocked_address: O Sure não tem permissão para ligar a este endereço do Paperless.
+      different_file: O documento no Paperless não é o mesmo ficheiro deste extrato.
+      file_too_large: Este ficheiro excede o limite de tamanho do Sure ou do servidor
+        à frente do Paperless.
+      forbidden: O utilizador do Paperless do Sure não tem permissão para isto.
+      login_page: O Paperless respondeu com um redirecionamento ou uma página web
+        em vez de dados. Verifique se o endereço começa por https, se o seu servidor
+        o exigir, e se nenhuma página de início de sessão bloqueia os pedidos da API.
+      not_connected: O Paperless não está ligado.
+      not_found: Este documento já não está no Paperless, ou o Sure já não o consegue
+        ver.
+      outcome_unknown: A ligação caiu enquanto o ficheiro era enviado, por isso pode
+        ou não estar no Paperless.
+      rejected: O Paperless não arquivou como um único documento.
+      tag_not_found: A etiqueta para envios já não está no Paperless. Defina-a novamente
+        no Arquivo de extratos.
+      timed_out: O Paperless não terminou de arquivar em 30 minutos.
+      unauthorized: O Paperless não aceitou o token de API.
+      unavailable: Não foi possível contactar o Paperless.
+      unsupported_version: Esta versão do Paperless não oferece a versão 10 da API.
+        O Sure precisa do Paperless-ngx 3.0 ou posterior.
+    permissions:
+      add_document: Adicionar documentos
+      add_tag: Adicionar etiquetas
+      delete_document: Eliminar documentos
+      view_paperlesstask: Ver tarefas
+      view_tag: Ver etiquetas
+      view_uisettings: Ver definições da interface

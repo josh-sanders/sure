@@ -1,0 +1,20 @@
+---
+de:
+  paperless_documents:
+    create:
+      invalid_file: Nur PDF-, CSV- und XLSX-Dateien unter dem Größenlimit können als
+        Kontoauszüge hinzugefügt werden.
+      success: Kontoauszug aus Paperless hinzugefügt.
+    index:
+      add: Hinzufügen
+      add_document: "%{title} hinzufügen"
+      added: Hinzugefügt
+      empty: Keine Dokumente gefunden.
+      for_account: Fügt einen Kontoauszug zu %{account} hinzu. Die Datei bleibt in
+        Paperless.
+      for_inbox: Fügt einen Kontoauszug zum Posteingang hinzu. Die Datei bleibt in
+        Paperless.
+      search: Suchen
+      search_placeholder: In Paperless suchen
+      title: Aus Paperless hinzufügen
+      unsupported: Keine PDF-, CSV- oder XLSX-Datei

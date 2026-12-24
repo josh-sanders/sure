@@ -32,9 +32,28 @@ fr:
         other: "%{count} relevés téléchargés."
     destroy:
       failure: La déclaration n'a pas pu être supprimée.
+      paperless_failure: Le relevé a été conservé, car son document n'a pas pu être supprimé
+        de Paperless. %{error}
+      still_uploading: Le fichier de ce relevé est encore en cours d'envoi vers Paperless.
+        Réessayez dans un instant.
       success: Déclaration supprimée.
+    file_status:
+      missing: Introuvable
+      missing_hint: Sure ne retrouve plus ce fichier. Les détails du relevé sont conservés.
+      unavailable: Indisponible
+      unavailable_hint: Sure ne peut pas joindre le Paperless de la famille pour l'instant.
+      upload_failed: Absent de Paperless
+      upload_failed_hint: L'enregistrement de ce fichier dans Paperless a échoué ; il
+        reste donc dans Sure.
+      uploading: Envoi en cours
+      uploading_hint: Paperless enregistre ce document. Sure garde le fichier jusqu'à
+        ce que ce soit terminé.
+      waiting: En attente de Paperless
+      waiting_hint: 'Paperless est injoignable : ce fichier reste donc dans Sure. Sure
+        réessaie automatiquement.'
     form:
       account_upload: Télécharger la déclaration
+      add_from_paperless: Ajouter depuis Paperless
       files_hint: PDF, CSV ou XLSX. %{max_size}Mo maximum par fichier.
       files_label: Fichiers de relevés
       inbox_upload: Télécharger
@@ -69,6 +88,8 @@ fr:
       unavailable: Non vérifié
     reject:
       success: Correspondance de déclaration rejetée.
+    retry_upload:
+      success: Nouvelle tentative d'enregistrement de ce fichier dans Paperless.
     show:
       account_label: Compte
       account_last4_hint: Compte quatre derniers
@@ -76,6 +97,10 @@ fr:
       closing_balance: Solde de clôture
       currency: Devise
       delete: Supprimer
+      delete_with_document: Supprimer le relevé et le document
+      delete_with_document_body: Cela supprime le relevé de Sure et déplace son document
+        dans la corbeille de Paperless.
+      delete_with_document_title: Supprimer le relevé et le document ?
       difference: Différence
       download: Télécharger
       institution_name_hint: Indice d'établissement
@@ -93,6 +118,7 @@ fr:
         ou de clôture, puis assurez-vous que Sure dispose d’un historique de solde
         pour ces dates.
       reject: Rejeter
+      retry_upload: Réessayer
       save: Enregistrer l'instruction
       statement_amount: Déclaration
       suggested_account: Le compte suggéré est %{account} (confiance %{confidence}).

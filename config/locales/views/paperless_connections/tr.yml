@@ -1,0 +1,79 @@
+---
+tr:
+  paperless_connections:
+    choose_tag:
+      success: Paperless'ta bulundu.
+    create_tag:
+      success: Paperless'ta oluşturuldu.
+    destroy:
+      success: Paperless bağlantısı kesildi.
+    documents_deleted:
+      one: Bu işlem ayrıca 1 Paperless belgesini Paperless'ın çöp kutusuna taşır.
+      other: Bu işlem ayrıca %{count} Paperless belgesini Paperless'ın çöp kutusuna
+        taşır.
+    options:
+      delete_documents: Paperless'tan da sil
+      delete_documents_hint: Sure'da bir ekstreyi silmek, belgesini Paperless'ta
+        çöp kutusuna taşır. Kapalıyken belge kalır.
+      delete_with_family: Sıfırlamaları ve hesap silmeyi dahil et
+      delete_with_family_hint: Sure'da ailenizin verilerini sıfırlamak veya silmek,
+        bağlı tüm belgeleri de Paperless'ta çöp kutusuna taşır.
+      description: Sure'un Paperless'a neler ekleyebileceğini ya da orada neleri
+        silebileceğini belirler. Hepsi kapalıyken Sure yalnızca okur.
+      reuse_identical_files: Aynı dosyaları yeniden kullan
+      reuse_identical_files_hint: Yüklemeden önce Sure, Paperless'ta aynı dosyayı
+        arar ve bir kopya eklemek yerine onu bağlar.
+      save_new_statements: Yeni ekstreleri Paperless'a kaydet
+      save_new_statements_hint: Sure'ya yüklenen dosyalar Paperless'a taşınır. Paperless
+        tam olarak aynı dosyayı kaydettiğinde Sure kendi kopyasını kaldırır.
+      success: Ayarlar kaydedildi.
+      title: Ekleme ve silme
+    paperless_connection:
+      connect: Bağlan
+      description: Ekstreleri Sure'da yeniden saklamak yerine kendi Paperless-ngx sunucunuzda tutun. Sure hesabı, dönemi, bakiyeleri ve mutabakatı tutmaya devam eder. Makbuzlar ve yüklenen diğer dosyalar Sure'un kendi dosya depolama alanında kalır.
+      how_access: Sure, Paperless kullanıcısının görebildiği her belgeyi kullanabilir.
+        Sure için ayrı, yönetici olmayan bir Paperless kullanıcısı oluşturun ve
+        bununla yalnızca finansal belgeleri paylaşın.
+      how_assistant: Asistan belgeleri aradığında veya okuduğunda, Paperless'tan
+        eşleşen metin ailenizin sohbet için kullandığı yapay zekâ modeline gönderilir
+        ve o sohbetin geçmişinde kalır.
+      how_it_works: Sure neleri görebilir
+      how_owner: Paperless, sahibi olmayan belgeleri her kullanıcıya gösterir. Sure'un
+        görmemesi gereken belgelere bir sahip atayın.
+      how_version: Sure, Paperless API sürüm %{version} için geliştirildi ve bu
+        sürümle test edildi. Bu sürüm Paperless-ngx 3.0 veya daha yenisini gerektirir.
+      save: Kaydet
+      title: Paperless-ngx
+      token_hint: Paperless'a Sure kullanıcısı olarak giriş yapın, Profilim'i açın
+        ve API kimlik doğrulama token'ını kopyalayın.
+      token_label: API token
+      token_saved: Kaydedildi. Korumak için boş bırakın.
+      url_label: Paperless adresi
+    status:
+      checked: "%{time} önce kontrol edildi"
+      disconnect: Bağlantıyı kes
+      disconnect_body: Paperless'tan eklenen ekstreler Sure'da kalır, ancak yeniden
+        bağlanana kadar dosyaları açılmaz. Paperless'ta hiçbir şey değişmez.
+      disconnect_title: Paperless bağlantısı kesilsin mi?
+      disconnected: Paperless bağlı değil. Yeniden bağlanmak için API token'ını
+        girin.
+      documents:
+        one: Bağlandı. Sure 1 belge görebiliyor.
+        other: Bağlandı. Sure %{count} belge görebiliyor.
+      superuser: Bu token bir Paperless süper kullanıcısına ait, bu yüzden Sure
+        her belgeyi görebilir. Bunun yerine yönetici olmayan ayrı bir kullanıcı
+        kullanın.
+      test: Bağlantıyı test et
+    test:
+      success: Paperless çalışıyor.
+    update:
+      success: Paperless bağlandı.
+    upload_tag:
+      create: Paperless'ta etiket oluştur
+      hint: İsteğe bağlı. Paperless'ta zaten bulunan bir dosya etiketsiz bağlanır. Sure
+        yalnızca kendi Paperless kullanıcısının görebildiği etiketleri bulabilir.
+      label: Yüklemeler için etiket
+      not_found: Sure bu etiketi Paperless'ta bulamıyor, bu yüzden etiket henüz kaydedilmedi.
+      placeholder: Etiket yok
+      tagged: Sure, yüklediği her belgeye bu etiketi ekler.
+      untagged: Yüklemelere etiket eklenmez.

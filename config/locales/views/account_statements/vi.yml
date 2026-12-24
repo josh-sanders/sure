@@ -30,9 +30,28 @@ vi:
         other: "%{count} sao kê đã được tải lên."
     destroy:
       failure: Không thể xóa sao kê.
+      paperless_failure: Sao kê được giữ lại, vì tài liệu của nó không thể xóa khỏi Paperless.
+        %{error}
+      still_uploading: Tệp của sao kê này vẫn đang tải lên Paperless. Vui lòng thử lại sau
+        ít phút.
       success: Sao kê đã được xóa.
+    file_status:
+      missing: Thiếu
+      missing_hint: Sure không còn tìm thấy tệp này. Thông tin chi tiết của sao kê vẫn
+        được giữ lại.
+      unavailable: Không khả dụng
+      unavailable_hint: Hiện Sure không thể kết nối tới Paperless của gia đình bạn.
+      upload_failed: Chưa có trong Paperless
+      upload_failed_hint: Lưu tệp này vào Paperless không thành công, nên tệp vẫn còn
+        trong Sure.
+      uploading: Đang tải lên
+      uploading_hint: Paperless đang lưu tài liệu này. Sure giữ tệp cho đến khi xong.
+      waiting: Đang chờ Paperless
+      waiting_hint: Không thể kết nối tới Paperless, nên tệp này vẫn còn trong Sure. Sure
+        tự động tiếp tục thử.
     form:
       account_upload: Tải lên sao kê
+      add_from_paperless: Thêm từ Paperless
       files_hint: PDF, CSV hoặc XLSX. Tối đa %{max_size}MB mỗi tệp.
       files_label: Tệp sao kê
       inbox_upload: Tải lên
@@ -66,6 +85,8 @@ vi:
       unavailable: Chưa kiểm tra
     reject:
       success: Gợi ý khớp sao kê đã bị từ chối.
+    retry_upload:
+      success: Đang thử lại lưu tệp này vào Paperless.
     show:
       account_label: Tài khoản
       account_last4_hint: Bốn số cuối tài khoản
@@ -73,6 +94,10 @@ vi:
       closing_balance: Số dư cuối kỳ
       currency: Tiền tệ
       delete: Xóa
+      delete_with_document: Xóa sao kê và tài liệu
+      delete_with_document_body: Thao tác này xóa sao kê khỏi Sure và chuyển tài liệu của
+        nó vào thùng rác trong Paperless.
+      delete_with_document_title: Xóa sao kê và tài liệu?
       difference: Chênh lệch
       download: Tải xuống
       institution_name_hint: Gợi ý tổ chức
@@ -88,6 +113,7 @@ vi:
       reconciliation_title: Đối soát
       reconciliation_unavailable: Thêm kỳ sao kê và số dư đầu hoặc cuối kỳ, sau đó đảm bảo Sure có lịch sử số dư cho các ngày đó.
       reject: Từ chối
+      retry_upload: Thử lại
       save: Lưu sao kê
       statement_amount: Sao kê
       suggested_account: Tài khoản được gợi ý là %{account} (độ tin cậy %{confidence}).

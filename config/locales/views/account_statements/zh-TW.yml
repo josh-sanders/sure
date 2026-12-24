@@ -30,9 +30,23 @@ zh-TW:
         other: 已上傳 %{count} 份對帳單。
     destroy:
       failure: 對帳單無法刪除。
+      paperless_failure: 對帳單已保留，因為它的文件無法從 Paperless 刪除。%{error}
+      still_uploading: 這份對帳單的檔案仍在上傳到 Paperless。請稍後再試。
       success: 對帳單已刪除。
+    file_status:
+      missing: 遺失
+      missing_hint: Sure 找不到這個檔案了。對帳單的明細仍會保留。
+      unavailable: 無法使用
+      unavailable_hint: Sure 目前無法連線到您家庭的 Paperless。
+      upload_failed: 不在 Paperless 中
+      upload_failed_hint: 將這個檔案儲存到 Paperless 失敗，因此它仍在 Sure 中。
+      uploading: 上傳中
+      uploading_hint: Paperless 正在歸檔這份文件。完成前，Sure 會保留這個檔案。
+      waiting: 等待 Paperless
+      waiting_hint: 無法連線到 Paperless，因此這個檔案仍在 Sure 中。Sure 會自動持續重試。
     form:
       account_upload: 上傳對帳單
+      add_from_paperless: 從 Paperless 新增
       files_hint: PDF、CSV 或 XLSX，每個檔案最大 %{max_size}MB。
       files_label: 對帳單檔案
       inbox_upload: 上傳
@@ -66,6 +80,8 @@ zh-TW:
       unavailable: 未檢查
     reject:
       success: 已拒絕此對帳單的配對建議。
+    retry_upload:
+      success: 正在重新嘗試將這個檔案儲存到 Paperless。
     show:
       account_label: 帳戶
       account_last4_hint: 帳號末四碼
@@ -73,6 +89,9 @@ zh-TW:
       closing_balance: 期末餘額
       currency: 幣別
       delete: 刪除
+      delete_with_document: 刪除對帳單和文件
+      delete_with_document_body: 這會從 Sure 刪除這份對帳單，並將其文件移到 Paperless 的垃圾桶。
+      delete_with_document_title: 要刪除對帳單和文件嗎？
       difference: 差額
       download: 下載
       institution_name_hint: 機構名稱提示
@@ -88,6 +107,7 @@ zh-TW:
       reconciliation_title: 對帳
       reconciliation_unavailable: 請填入對帳單期間以及期初或期末餘額，並確認 Sure 有這些日期的餘額歷史資料。
       reject: 拒絕
+      retry_upload: 再試一次
       save: 儲存對帳單
       statement_amount: 對帳單
       suggested_account: 建議的帳戶是 %{account}（相符度 %{confidence}）。

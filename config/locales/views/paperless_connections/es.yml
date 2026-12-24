@@ -1,0 +1,82 @@
+---
+es:
+  paperless_connections:
+    choose_tag:
+      success: Encontrada en Paperless.
+    create_tag:
+      success: Creada en Paperless.
+    destroy:
+      success: Paperless desconectado.
+    documents_deleted:
+      one: Esto también mueve 1 documento de Paperless a la papelera de Paperless.
+      other: Esto también mueve %{count} documentos de Paperless a la papelera de
+        Paperless.
+    options:
+      delete_documents: Eliminar también de Paperless
+      delete_documents_hint: Eliminar un extracto en Sure mueve su documento a la
+        papelera de Paperless. Desactivado, el documento se queda.
+      delete_with_family: Incluir restablecimientos y eliminación de cuentas
+      delete_with_family_hint: Restablecer o eliminar los datos de tu familia en
+        Sure también mueve a la papelera de Paperless todos los documentos vinculados.
+      description: Lo que Sure puede añadir a Paperless o eliminar allí. Con todo
+        desactivado, Sure solo lee.
+      reuse_identical_files: Reutilizar archivos idénticos
+      reuse_identical_files_hint: Antes de subir un archivo, Sure busca el mismo
+        archivo en Paperless y lo enlaza en lugar de añadir una copia.
+      save_new_statements: Guardar los extractos nuevos en Paperless
+      save_new_statements_hint: Los archivos subidos a Sure pasan a Paperless. Sure
+        elimina su propia copia cuando Paperless ha archivado exactamente el mismo
+        archivo.
+      success: Ajustes guardados.
+      title: Añadir y eliminar
+    paperless_connection:
+      connect: Conectar
+      description: Guarda los extractos en tu propio servidor de Paperless-ngx en lugar de almacenarlos de nuevo en Sure. Sure conserva la cuenta, el periodo, los saldos y la conciliación. Los recibos y demás archivos subidos permanecen en el almacenamiento propio de Sure.
+      how_access: Sure puede usar todos los documentos que su usuario de Paperless
+        puede ver. Crea un usuario de Paperless aparte, sin permisos de administrador,
+        para Sure y comparte con él solo documentos financieros.
+      how_assistant: Cuando el asistente busca o lee documentos, el texto coincidente
+        de Paperless se envía al modelo de IA que tu familia usa para el chat, y
+        se queda en el historial de ese chat.
+      how_it_works: Lo que Sure puede ver
+      how_owner: Paperless muestra a todos los usuarios los documentos sin propietario.
+        Asigna un propietario a cada documento que Sure no deba ver.
+      how_version: Sure está diseñado y probado para la versión %{version} de la
+        API de Paperless, que necesita Paperless-ngx 3.0 o posterior.
+      save: Guardar
+      title: Paperless-ngx
+      token_hint: En Paperless, inicia sesión como usuario de Sure, abre Mi Perfil
+        y copia el token de autenticación de la API.
+      token_label: Token de API
+      token_saved: Guardado. Déjalo en blanco para conservarlo.
+      url_label: Dirección de Paperless
+    status:
+      checked: Comprobado hace %{time}
+      disconnect: Desconectar
+      disconnect_body: Los extractos añadidos desde Paperless se quedan en Sure,
+        pero sus archivos no se abrirán hasta que vuelvas a conectar. Nada cambia
+        en Paperless.
+      disconnect_title: "¿Desconectar Paperless?"
+      disconnected: Paperless está desconectado. Introduce el token de API para
+        volver a conectarlo.
+      documents:
+        one: Conectado. Sure puede ver 1 documento.
+        other: Conectado. Sure puede ver %{count} documentos.
+      superuser: Este token pertenece a un superusuario de Paperless, así que Sure
+        puede ver todos los documentos. Usa mejor un usuario aparte, sin permisos
+        de administrador.
+      test: Probar conexión
+    test:
+      success: Paperless funciona.
+    update:
+      success: Paperless conectado.
+    upload_tag:
+      create: Crear etiqueta en Paperless
+      hint: Opcional. Un archivo que ya está en Paperless se enlaza sin la etiqueta. Sure
+        solo puede encontrar las etiquetas que su usuario de Paperless puede ver.
+      label: Etiqueta para las subidas
+      not_found: Sure no encuentra esta etiqueta en Paperless, así que todavía no se ha
+        guardado.
+      placeholder: Sin etiqueta
+      tagged: Sure añade esta etiqueta a cada documento que sube.
+      untagged: Las subidas no llevan etiqueta.

@@ -30,9 +30,28 @@ es:
         other: "%{count} extractos subidos."
     destroy:
       failure: No se pudo eliminar el extracto.
+      paperless_failure: El extracto se conservó porque no se pudo eliminar su documento
+        de Paperless. %{error}
+      still_uploading: El archivo de este extracto todavía se está subiendo a Paperless.
+        Inténtalo de nuevo en un momento.
       success: Extracto eliminado.
+    file_status:
+      missing: No encontrado
+      missing_hint: Sure ya no encuentra este archivo. Los datos del extracto se conservan.
+      unavailable: No disponible
+      unavailable_hint: Ahora mismo Sure no puede conectar con el Paperless de la familia.
+      upload_failed: No está en Paperless
+      upload_failed_hint: No se pudo guardar este archivo en Paperless, así que sigue
+        en Sure.
+      uploading: Subiendo
+      uploading_hint: Paperless está archivando este documento. Sure conserva el archivo
+        hasta que termine.
+      waiting: Esperando a Paperless
+      waiting_hint: No se puede conectar con Paperless, así que este archivo sigue en
+        Sure. Sure lo reintenta automáticamente.
     form:
       account_upload: Subir extracto
+      add_from_paperless: Añadir desde Paperless
       files_hint: PDF, CSV o XLSX. Máximo %{max_size} MB por archivo.
       files_label: Archivos de extracto
       inbox_upload: Subir
@@ -66,6 +85,8 @@ es:
       unavailable: Sin comprobar
     reject:
       success: Coincidencia de extracto rechazada.
+    retry_upload:
+      success: Volviendo a intentar guardar este archivo en Paperless.
     show:
       account_label: Cuenta
       account_last4_hint: Últimos cuatro dígitos de la cuenta
@@ -73,6 +94,10 @@ es:
       closing_balance: Saldo de cierre
       currency: Moneda
       delete: Eliminar
+      delete_with_document: Eliminar extracto y documento
+      delete_with_document_body: Esto elimina el extracto de Sure y mueve su documento a
+        la papelera de Paperless.
+      delete_with_document_title: "¿Eliminar extracto y documento?"
       difference: Diferencia
       download: Descargar
       institution_name_hint: Pista de la entidad
@@ -88,6 +113,7 @@ es:
       reconciliation_title: Conciliación
       reconciliation_unavailable: Añade un periodo de extracto y un saldo de apertura o cierre, y asegúrate de que Sure tenga historial de saldos para esas fechas.
       reject: Rechazar
+      retry_upload: Reintentar
       save: Guardar extracto
       statement_amount: Extracto
       suggested_account: La cuenta sugerida es %{account} (confianza del %{confidence}).

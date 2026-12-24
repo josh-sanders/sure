@@ -1,0 +1,18 @@
+---
+ca:
+  paperless_documents:
+    create:
+      invalid_file: Només es poden afegir com a extractes els fitxers PDF, CSV i XLSX
+        que no superin el límit de mida.
+      success: Extracte afegit des de Paperless.
+    index:
+      add: Afegeix
+      add_document: Afegeix %{title}
+      added: Afegit
+      empty: No s'ha trobat cap document.
+      for_account: Afegeix un extracte a %{account}. El fitxer es queda a Paperless.
+      for_inbox: Afegeix un extracte a la safata d'entrada. El fitxer es queda a Paperless.
+      search: Cerca
+      search_placeholder: Cerca a Paperless
+      title: Afegeix des de Paperless
+      unsupported: No és un PDF, CSV ni XLSX

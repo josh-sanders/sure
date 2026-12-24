@@ -1,0 +1,79 @@
+---
+pt-BR:
+  paperless_connections:
+    choose_tag:
+      success: Encontrada no Paperless.
+    create_tag:
+      success: Criada no Paperless.
+    destroy:
+      success: Paperless desconectado.
+    documents_deleted:
+      one: Isto também move 1 documento do Paperless para a lixeira do Paperless.
+      other: Isto também move %{count} documentos do Paperless para a lixeira do
+        Paperless.
+    options:
+      delete_documents: Excluir também do Paperless
+      delete_documents_hint: Excluir um extrato no Sure move o documento dele para
+        a lixeira do Paperless. Desligado, o documento permanece.
+      delete_with_family: Incluir redefinições e exclusão de conta
+      delete_with_family_hint: Redefinir ou excluir os dados da família no Sure
+        também move para a lixeira do Paperless todos os documentos vinculados.
+      description: O que o Sure pode adicionar ao Paperless ou excluir ali. Com
+        tudo desligado, o Sure apenas lê.
+      reuse_identical_files: Reutilizar arquivos idênticos
+      reuse_identical_files_hint: Antes de enviar, o Sure procura o mesmo arquivo
+        no Paperless e o vincula em vez de adicionar uma cópia.
+      save_new_statements: Salvar novos extratos no Paperless
+      save_new_statements_hint: Os arquivos enviados ao Sure passam para o Paperless.
+        O Sure remove a própria cópia quando o Paperless arquiva exatamente o mesmo
+        arquivo.
+      success: Configurações salvas.
+      title: Adição e exclusão
+    paperless_connection:
+      connect: Conectar
+      description: Mantenha os extratos no seu servidor Paperless-ngx em vez de guardá-los de novo no Sure. O Sure mantém a conta, o período, os saldos e a conciliação. Recibos e outros arquivos enviados permanecem no armazenamento próprio do Sure.
+      how_access: O Sure pode usar todos os documentos que o usuário do Paperless
+        dele enxerga. Crie um usuário do Paperless separado, sem privilégios de
+        administrador, para o Sure, e compartilhe com ele apenas documentos financeiros.
+      how_assistant: Quando o assistente busca ou lê documentos, o texto correspondente
+        do Paperless vai para o modelo de IA que a sua família usa no chat e fica
+        no histórico desse chat.
+      how_it_works: O que o Sure pode ver
+      how_owner: O Paperless mostra documentos sem dono para todos os usuários.
+        Dê um dono a cada documento se o Sure não deve vê-lo.
+      how_version: O Sure foi feito e testado para a versão %{version} da API do
+        Paperless, que exige o Paperless-ngx 3.0 ou posterior.
+      save: Salvar
+      title: Paperless-ngx
+      token_hint: No Paperless, entre como o usuário do Sure, abra Meu Perfil e
+        copie o token de autenticação da API.
+      token_label: Token de API
+      token_saved: Salvo. Deixe em branco para mantê-lo.
+      url_label: Endereço do Paperless
+    status:
+      checked: Verificado há %{time}
+      disconnect: Desconectar
+      disconnect_body: Os extratos adicionados do Paperless continuam no Sure, mas
+        os arquivos não abrirão até você conectar de novo. Nada muda no Paperless.
+      disconnect_title: Desconectar o Paperless?
+      disconnected: O Paperless está desconectado. Digite o token de API para conectar
+        de novo.
+      documents:
+        one: Conectado. O Sure vê 1 documento.
+        other: Conectado. O Sure vê %{count} documentos.
+      superuser: Este token pertence a um superusuário do Paperless, então o Sure
+        vê todos os documentos. Use um usuário separado, sem privilégios de administrador.
+      test: Testar conexão
+    test:
+      success: O Paperless está funcionando.
+    update:
+      success: Paperless conectado.
+    upload_tag:
+      create: Criar tag no Paperless
+      hint: Opcional. Um arquivo que já está no Paperless é vinculado sem a tag. O Sure
+        só encontra as tags que o usuário dele no Paperless pode ver.
+      label: Tag para envios
+      not_found: O Sure não encontra esta tag no Paperless, então ela ainda não foi salva.
+      placeholder: Sem tag
+      tagged: O Sure adiciona esta tag a cada documento que envia.
+      untagged: Os envios não recebem tag.

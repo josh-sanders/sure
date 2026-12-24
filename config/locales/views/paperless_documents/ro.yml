@@ -1,0 +1,19 @@
+---
+ro:
+  paperless_documents:
+    create:
+      invalid_file: Pot fi adăugate ca extrase de cont doar fișierele PDF, CSV și
+        XLSX care se încadrează în limita de dimensiune.
+      success: Extras de cont adăugat din Paperless.
+    index:
+      add: Adaugă
+      add_document: Adaugă %{title}
+      added: Adăugat
+      empty: Nu s-au găsit documente.
+      for_account: Adaugă un extras de cont la %{account}. Fișierul rămâne în Paperless.
+      for_inbox: Adaugă un extras de cont în căsuța de intrare. Fișierul rămâne în
+        Paperless.
+      search: Caută
+      search_placeholder: Caută în Paperless
+      title: Adaugă din Paperless
+      unsupported: Nu este un PDF, CSV sau XLSX

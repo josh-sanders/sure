@@ -31,9 +31,26 @@ tr:
         other: "%{count} ekstre yüklendi."
     destroy:
       failure: Ekstre silinemedi.
+      paperless_failure: Ekstre, belgesi Paperless'tan silinemediği için korundu. %{error}
+      still_uploading: Bu ekstrenin dosyası hâlâ Paperless'a yükleniyor. Birazdan tekrar
+        deneyin.
       success: Ekstre silindi.
+    file_status:
+      missing: Eksik
+      missing_hint: Sure bu dosyayı artık bulamıyor. Ekstrenin bilgileri korunuyor.
+      unavailable: Kullanılamıyor
+      unavailable_hint: Sure şu anda ailenizin Paperless'ına ulaşamıyor.
+      upload_failed: Paperless'ta değil
+      upload_failed_hint: Bu dosya Paperless'a kaydedilemedi, bu yüzden hâlâ Sure'da.
+      uploading: Yükleniyor
+      uploading_hint: Paperless bu belgeyi kaydediyor. Bu işlem bitene kadar dosya Sure'da
+        tutulur.
+      waiting: Paperless bekleniyor
+      waiting_hint: Paperless'a ulaşılamadığı için bu dosya hâlâ Sure'da. Sure kendiliğinden
+        tekrar deniyor.
     form:
       account_upload: Ekstre yükle
+      add_from_paperless: Paperless'tan ekle
       files_hint: PDF, CSV veya XLSX. Dosya başına en fazla %{max_size}MB.
       files_label: Ekstre dosyaları
       inbox_upload: Yükle
@@ -68,6 +85,8 @@ tr:
       unavailable: Kontrol edilmedi
     reject:
       success: Ekstre eşleşmesi reddedildi.
+    retry_upload:
+      success: Bu dosyayı Paperless'a kaydetmek yeniden deneniyor.
     show:
       account_label: Hesap
       account_last4_hint: Hesabın son dört hanesi
@@ -75,6 +94,10 @@ tr:
       closing_balance: Kapanış bakiyesi
       currency: Para Birimi
       delete: Sil
+      delete_with_document: Ekstreyi ve belgeyi sil
+      delete_with_document_body: Bu işlem ekstreyi Sure'dan siler ve belgesini Paperless'ta
+        çöp kutusuna taşır.
+      delete_with_document_title: Ekstre ve belge silinsin mi?
       difference: Fark
       download: İndir
       institution_name_hint: Kurum ipucu
@@ -92,6 +115,7 @@ tr:
         ekleyin, ardından Sure'un bu tarihler için bakiye geçmişine sahip olduğundan
         emin olun.
       reject: Reddet
+      retry_upload: Yeniden dene
       save: Ekstreyi kaydet
       statement_amount: Ekstre
       suggested_account: Önerilen hesap %{account} (%{confidence} güven).

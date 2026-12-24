@@ -30,9 +30,29 @@ nl:
         other: "%{count} afschriften geüpload."
     destroy:
       failure: Afschrift kon niet worden verwijderd.
+      paperless_failure: Het afschrift is bewaard, omdat het document niet uit Paperless
+        kon worden verwijderd. %{error}
+      still_uploading: Het bestand van dit afschrift wordt nog naar Paperless geüpload.
+        Probeer het straks opnieuw.
       success: Afschrift verwijderd.
+    file_status:
+      missing: Ontbreekt
+      missing_hint: Sure kan dit bestand niet meer vinden. De gegevens van het afschrift
+        blijven bewaard.
+      unavailable: Niet beschikbaar
+      unavailable_hint: Sure kan op dit moment het Paperless van het huishouden niet bereiken.
+      upload_failed: Niet in Paperless
+      upload_failed_hint: Het opslaan van dit bestand in Paperless is mislukt, dus het
+        staat nog in Sure.
+      uploading: Uploaden
+      uploading_hint: Paperless slaat dit document op. Sure bewaart het bestand tot dat
+        klaar is.
+      waiting: Wachten op Paperless
+      waiting_hint: Paperless kan niet worden bereikt, dus dit bestand staat nog in Sure.
+        Sure blijft er zelf naar proberen.
     form:
       account_upload: Afschrift uploaden
+      add_from_paperless: Toevoegen vanuit Paperless
       files_hint: PDF, CSV of XLSX. Max. %{max_size} MB per bestand.
       files_label: Afschriftbestanden
       inbox_upload: Uploaden
@@ -66,6 +86,8 @@ nl:
       unavailable: Niet gecontroleerd
     reject:
       success: Afschriftkoppeling afgewezen.
+    retry_upload:
+      success: Er wordt opnieuw geprobeerd dit bestand in Paperless op te slaan.
     show:
       account_label: Account
       account_last4_hint: Laatste vier cijfers van het account
@@ -73,6 +95,10 @@ nl:
       closing_balance: Eindsaldo
       currency: Valuta
       delete: Verwijderen
+      delete_with_document: Afschrift en document verwijderen
+      delete_with_document_body: Dit verwijdert het afschrift uit Sure en zet het document
+        in Paperless in de prullenbak.
+      delete_with_document_title: Afschrift en document verwijderen?
       difference: Verschil
       download: Downloaden
       institution_name_hint: Hint voor instelling
@@ -88,6 +114,7 @@ nl:
       reconciliation_title: Afstemming
       reconciliation_unavailable: Voeg een afschriftperiode en een begin- of eindsaldo toe en zorg ervoor dat Sure een saldogeschiedenis heeft voor die datums.
       reject: Afwijzen
+      retry_upload: Opnieuw proberen
       save: Afschrift opslaan
       statement_amount: Afschrift
       suggested_account: Voorgesteld account is %{account} (%{confidence} betrouwbaarheid).

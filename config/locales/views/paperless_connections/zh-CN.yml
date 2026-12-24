@@ -1,0 +1,65 @@
+---
+zh-CN:
+  paperless_connections:
+    choose_tag:
+      success: 已在 Paperless 中找到。
+    create_tag:
+      success: 已在 Paperless 中创建。
+    destroy:
+      success: Paperless 已断开连接。
+    documents_deleted:
+      one: 这还会将 1 份 Paperless 文档移入 Paperless 回收站。
+      other: 这还会将 %{count} 份 Paperless 文档移入 Paperless 回收站。
+    options:
+      delete_documents: 同时从 Paperless 删除
+      delete_documents_hint: 在 Sure 中删除对账单会将其文档移入 Paperless 的回收站。关闭时，文档保留。
+      delete_with_family: 包括重置和删除账户
+      delete_with_family_hint: 在 Sure 中重置或删除您家庭的数据，也会将每份已关联的文档移入 Paperless 的回收站。
+      description: Sure 可以向 Paperless 添加哪些内容，或在那里删除哪些内容。全部关闭时，Sure 只读取。
+      reuse_identical_files: 复用相同文件
+      reuse_identical_files_hint: 上传前，Sure 会在 Paperless 中查找相同的文件，并直接关联，而不是添加副本。
+      save_new_statements: 将新对账单保存到 Paperless
+      save_new_statements_hint: 上传到 Sure 的文件会移至 Paperless。Paperless 归档完全相同的文件后，Sure
+        会删除自己的副本。
+      success: 设置已保存。
+      title: 添加和删除
+    paperless_connection:
+      connect: 连接
+      description: 将对账单保存在您自己的 Paperless-ngx 服务器中，而不是在 Sure 中再次存储。Sure 仍会保留账户、期间、余额和对账信息。收据和其他上传的文件仍保存在 Sure 自己的文件存储中。
+      how_access: Sure 可以使用其 Paperless 用户能看到的所有文档。请为 Sure 创建一个单独的非管理员 Paperless
+        用户，并且只与它共享财务文档。
+      how_assistant: 助手搜索或阅读文档时，来自 Paperless 的匹配文本会发送给您家庭用于聊天的 AI 模型，并保留在该聊天的历史记录中。
+      how_it_works: Sure 可以看到什么
+      how_owner: Paperless 会向所有用户显示没有所有者的文档。如果 Sure 不应看到某个文档，请为其指定所有者。
+      how_version: Sure 是针对 Paperless API 版本 %{version} 构建并测试的，该版本需要 Paperless-ngx
+        3.0 或更高版本。
+      save: 保存
+      title: Paperless-ngx
+      token_hint: 在 Paperless 中以 Sure 用户身份登录，打开“帐户信息”，然后复制“API 认证字符串”。
+      token_label: API 令牌
+      token_saved: 已保存。留空则保持不变。
+      url_label: Paperless 地址
+    status:
+      checked: "%{time}前检查"
+      disconnect: 断开连接
+      disconnect_body: 从 Paperless 添加的对账单会保留在 Sure 中，但在您重新连接之前无法打开其文件。Paperless
+        中的内容不会改变。
+      disconnect_title: 断开 Paperless 连接？
+      disconnected: Paperless 已断开连接。请输入 API 令牌以重新连接。
+      documents:
+        one: 已连接。Sure 可以看到 1 份文档。
+        other: 已连接。Sure 可以看到 %{count} 份文档。
+      superuser: 此令牌属于 Paperless 超级用户，因此 Sure 可以看到所有文档。请改用单独的非管理员用户。
+      test: 测试连接
+    test:
+      success: Paperless 运行正常。
+    update:
+      success: Paperless 已连接。
+    upload_tag:
+      create: 在 Paperless 中创建标签
+      hint: 可选。Paperless 中已有的文件在关联时不会添加此标签。Sure 只能找到其 Paperless 用户有权查看的标签。
+      label: 上传标签
+      not_found: Sure 在 Paperless 中找不到此标签，因此尚未保存。
+      placeholder: 无标签
+      tagged: Sure 会为其上传的每个文档添加此标签。
+      untagged: 上传的文档不添加标签。

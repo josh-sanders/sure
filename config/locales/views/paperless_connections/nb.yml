@@ -1,0 +1,79 @@
+---
+nb:
+  paperless_connections:
+    choose_tag:
+      success: Funnet i Paperless.
+    create_tag:
+      success: Opprettet i Paperless.
+    destroy:
+      success: Paperless er frakoblet.
+    documents_deleted:
+      one: Dette flytter også 1 Paperless-dokument til papirkurven i Paperless.
+      other: Dette flytter også %{count} Paperless-dokumenter til papirkurven i
+        Paperless.
+    options:
+      delete_documents: Slett også fra Paperless
+      delete_documents_hint: Når du sletter en kontoutskrift i Sure, flyttes dokumentet
+        til papirkurven i Paperless. Når dette er av, blir dokumentet liggende.
+      delete_with_family: Inkluder tilbakestillinger og kontosletting
+      delete_with_family_hint: Når du tilbakestiller eller sletter husholdningens
+        data i Sure, flyttes også alle koblede dokumenter til papirkurven i Paperless.
+      description: Hva Sure får legge til i Paperless eller slette der. Når alt
+        er av, kan Sure bare lese.
+      reuse_identical_files: Gjenbruk identiske filer
+      reuse_identical_files_hint: Før opplasting leter Sure etter den samme filen
+        i Paperless og kobler til den i stedet for å legge til en kopi.
+      save_new_statements: Lagre nye kontoutskrifter i Paperless
+      save_new_statements_hint: Filer som lastes opp til Sure, flyttes til Paperless.
+        Sure fjerner sin egen kopi når Paperless har arkivert nøyaktig den samme
+        filen.
+      success: Innstillingene er lagret.
+      title: Legge til og slette
+    paperless_connection:
+      connect: Koble til
+      description: Oppbevar kontoutskrifter på din egen Paperless-ngx-server i stedet for å lagre dem igjen i Sure. Sure beholder konto, periode, saldoer og avstemming. Kvitteringer og andre opplastede filer blir værende i Sures egen fillagring.
+      how_access: Sure kan bruke alle dokumenter som Paperless-brukeren kan se.
+        Lag en egen Paperless-bruker uten administratorrettigheter til Sure, og
+        del bare økonomidokumenter med den.
+      how_assistant: Når assistenten søker i eller leser dokumenter, sendes matchende
+        tekst fra Paperless til AI-modellen husholdningen bruker til chat, og den
+        blir liggende i chatloggen.
+      how_it_works: Hva Sure kan se
+      how_owner: Paperless viser dokumenter uten eier til alle brukere. Gi hvert
+        dokument en eier hvis Sure ikke skal kunne se det.
+      how_version: Sure er laget for og testet mot Paperless API-versjon %{version},
+        som krever Paperless-ngx 3.0 eller nyere.
+      save: Lagre
+      title: Paperless-ngx
+      token_hint: Logg inn i Paperless som Sure-brukeren, åpne Min Profil og kopier
+        API-autentiseringstokenet.
+      token_label: API-token
+      token_saved: Lagret. La feltet stå tomt for å beholde det.
+      url_label: Paperless-adresse
+    status:
+      checked: Sjekket for %{time} siden
+      disconnect: Koble fra
+      disconnect_body: Kontoutskrifter lagt til fra Paperless blir værende i Sure,
+        men filene kan ikke åpnes før du kobler til igjen. Ingenting endres i Paperless.
+      disconnect_title: Koble fra Paperless?
+      disconnected: Paperless er frakoblet. Skriv inn API-tokenet for å koble til
+        igjen.
+      documents:
+        one: Tilkoblet. Sure kan se 1 dokument.
+        other: Tilkoblet. Sure kan se %{count} dokumenter.
+      superuser: Dette tokenet tilhører en Paperless-superbruker, så Sure kan se
+        alle dokumenter. Bruk en egen bruker uten administratorrettigheter i stedet.
+      test: Test tilkoblingen
+    test:
+      success: Paperless fungerer.
+    update:
+      success: Paperless er koblet til.
+    upload_tag:
+      create: Opprett tagg i Paperless
+      hint: Valgfritt. En fil som allerede er i Paperless, kobles til uten taggen. Sure
+        finner bare tagger som Paperless-brukeren dens kan se.
+      label: Tagg for opplastinger
+      not_found: Sure finner ikke denne taggen i Paperless, så den er ikke lagret ennå.
+      placeholder: Ingen tagg
+      tagged: Sure legger til denne taggen på hvert dokument den laster opp.
+      untagged: Opplastinger får ingen tagg.
