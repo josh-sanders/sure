@@ -2,7 +2,7 @@
 class PaperlessConnectionsController < ApplicationController
   before_action :require_admin!
   before_action :set_connection
-  before_action :require_connection, only: %i[options test]
+  before_action :require_connection, only: %i[options choose_tag create_tag test]
 
   def update
     if @connection.connect(**connection_params.to_h.symbolize_keys.slice(:url, :token))
@@ -20,6 +20,15 @@ class PaperlessConnectionsController < ApplicationController
       @connection.reload
     end
     render_section
+  end
+
+  # Looks the tag up at once, so uploads never meet one that isn't there.
+  def choose_tag
+    render_tag(@connection.choose_tag(tag_name), t(".success"))
+  end
+
+  def create_tag
+    render_tag(@connection.choose_tag(tag_name, create: true), t(".success"))
   end
 
   def test
@@ -52,6 +61,14 @@ class PaperlessConnectionsController < ApplicationController
       section = turbo_stream.replace("paperless_connection", partial: "paperless_connections/paperless_connection", locals: { connection: @connection })
       render turbo_stream: [ section, *flash_notification_stream_items ], status:
     end
+
+    def render_tag(saved, result)
+      locals = { connection: @connection }
+      locals.merge!(saved ? { result: (result if @connection.upload_tag_id) } : { typed: tag_name })
+      render turbo_stream: turbo_stream.replace("paperless_upload_tag", partial: "paperless_connections/upload_tag", locals:)
+    end
+
+    def tag_name = params.require(:paperless_connection).permit(:upload_tag_name)[:upload_tag_name].to_s.strip
 
     def options_params
       params.require(:paperless_connection).permit(:save_new_statements, :reuse_identical_files, :delete_documents, :delete_with_family)

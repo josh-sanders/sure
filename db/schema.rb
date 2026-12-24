@@ -2014,6 +2014,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
     t.boolean "superuser", default: false, null: false
     t.text "token"
     t.datetime "updated_at", null: false
+    t.bigint "upload_tag_id"
+    t.string "upload_tag_name"
     t.string "url", null: false
     t.datetime "verified_at"
     t.index ["family_id"], name: "index_paperless_connections_on_family_id", unique: true

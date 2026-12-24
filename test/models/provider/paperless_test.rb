@@ -127,6 +127,37 @@ class Provider::PaperlessTest < ActiveSupport::TestCase
     assert_includes sent.body.b, %(name="document"; filename="März.csv"\r\nContent-Type: text/csv\r\n\r\na,b\n).b
   end
 
+  test "an upload carries a tag only when it's given one" do
+    bodies = []
+    stub_request(:post, "#{PAPERLESS_URL}/api/documents/post_document/").with { bodies << _1.body.b }.to_return(status: 200, body: '"task-1"')
+    [ {}, { tag_id: 5 } ].each { @client.upload("a", filename: "a.csv", content_type: "text/csv", **_1) }
+
+    assert_not_includes bodies.first, "tags"
+    assert_includes bodies.last, %(name="tags"\r\n\r\n5\r\n).b
+  end
+
+  test "finds a tag by name, or none" do
+    stub_paperless_tags("SURE", 5 => "sure")
+    stub_paperless_tags("other")
+
+    assert_equal Provider::Paperless::Tag.new(id: 5, name: "sure"), @client.find_tag("SURE")
+    assert_nil @client.find_tag("other")
+  end
+
+  test "creates a tag everyone can see and Paperless never adds by itself" do
+    create = stub_request(:post, "#{PAPERLESS_URL}/api/tags/")
+      .with(body: { name: "sure", owner: nil, matching_algorithm: 0 }, headers: { "Content-Type" => "application/json", "Authorization" => "Token #{PAPERLESS_TOKEN}" })
+      .to_return(paperless_json(id: 5, name: "sure").merge(status: 201))
+
+    assert_equal 5, @client.create_tag("sure").id
+    assert_requested create
+  end
+
+  test "a tag that's gone has its own error" do
+    stub_request(:get, "#{PAPERLESS_URL}/api/tags/5/").to_return(status: 404)
+    assert_raises(Provider::Paperless::TagNotFound) { @client.tag(5) }
+  end
+
   private
     def connection(url)
       options = @client.send(:guarded_request_options, url)

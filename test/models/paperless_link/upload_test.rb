@@ -72,6 +72,44 @@ class PaperlessLink::UploadTest < ActiveSupport::TestCase
     assert_requested post
   end
 
+  test "an upload gets the family's tag" do
+    @connection.update!(upload_tag_id: 5, upload_tag_name: "sure")
+    stub_request(:get, "#{PAPERLESS_URL}/api/tags/5/").to_return(paperless_json(id: 5, name: "sure"))
+    post = stub_upload.with { _1.body.b.include?(%(name="tags"\r\n\r\n5\r\n).b) }
+    advance(upload_statement)
+
+    assert_requested post
+  end
+
+  test "without a tag, an upload has none and Paperless isn't asked about any" do
+    post = stub_upload.with { !_1.body.b.include?("tags") }
+    advance(upload_statement)
+
+    assert_requested post
+    assert_not_requested :any, %r{/api/tags/}
+  end
+
+  test "a tag deleted from Paperless fails the upload before anything is sent" do
+    @connection.update!(upload_tag_id: 5, upload_tag_name: "sure")
+    stub_request(:get, "#{PAPERLESS_URL}/api/tags/5/").to_return(status: 404)
+    statement = upload_statement
+    advance(statement)
+
+    assert_failed statement, "tag_not_found"
+    assert_not_requested :post, /paperless/
+  end
+
+  test "an identical file is linked without asking about the tag" do
+    @connection.update!(upload_tag_id: 5, upload_tag_name: "sure")
+    stub_matching_files(31)
+    stub_paperless_document(31, file: @content, filename: "same.csv", content_type: "text/csv")
+    statement = upload_statement
+    advance(statement)
+
+    assert_equal 31, statement.reload.paperless_link.document_id
+    assert_not_requested :any, %r{/api/tags/}
+  end
+
   test "a document another statement already has can't be linked again" do
     stub_paperless_document(31, file: @content, filename: "same.csv", content_type: "text/csv")
     moved = AccountStatement.create_from_paperless!(family: @family, account: nil, document_id: 31, uploader: nil)

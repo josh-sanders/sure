@@ -67,6 +67,8 @@ class PaperlessConnection < ApplicationRecord
       status = client.check
       return errors.add(:url, :different_server) && false if url_changed? && !holds_linked_documents?
 
+      # Its ID means something on one server only, and nothing shows that this is still the same one.
+      assign_attributes(upload_tag_id: nil, upload_tag_name: nil) if url_changed? && linked_documents.none?
       record_status(status)
       save
     end
@@ -79,6 +81,20 @@ class PaperlessConnection < ApplicationRecord
     assign_attributes(options)
     self.delete_with_family = false unless delete_documents?
     save(context: :options)
+  end
+
+  # Sets the tag that every upload gets, or none for a blank name. When Paperless has no such tag,
+  # or refuses, the earlier one stays and this returns false; the errors say why, if it refused.
+  def choose_tag(name, create: false)
+    name = name.to_s.strip
+    tag = with_client { _1.find_tag(name) || (_1.create_tag(name) if create) } if name.present?
+    return false if name.present? && tag.nil?
+
+    update!(upload_tag_id: tag&.id, upload_tag_name: tag&.name)
+  rescue Provider::Paperless::Forbidden
+    errors.add(:base, :missing_permissions, permissions: permission_names([ create ? "add_tag" : "view_tag" ])) && false
+  rescue Provider::Paperless::Error => e
+    errors.add(:base, e.user_message) && false
   end
 
   def recheck
@@ -127,11 +143,13 @@ class PaperlessConnection < ApplicationRecord
                             source: self.class.name, provider_key: "paperless", family:, metadata: { error: error.class.key })
     end
 
+    def linked_documents = paperless_links.where.not(document_id: nil)
+
     # Document IDs mean something on one server only: at a new address, every linked document
     # must still be its statement's file. Documents deleted from Paperless can't show either way,
     # and one edited there since still has the statement's file as an earlier version.
     def holds_linked_documents?
-      linked = paperless_links.where.not(document_id: nil).joins(:account_statement).pluck(:document_id, "account_statements.content_sha256").to_h
+      linked = linked_documents.joins(:account_statement).pluck(:document_id, "account_statements.content_sha256").to_h
       return true if linked.empty?
 
       found = client.checksums(linked.keys)

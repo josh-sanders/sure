@@ -48,12 +48,19 @@ With these settings off, Sure only reads from Paperless. A family admin can turn
 | --- | --- | --- |
 | Save new statements to Paperless | Off | Files uploaded to Sure, by the web, the API, the assistant or PDF import, move to Paperless. Sure removes its own copy only once Paperless has filed exactly the same file. |
 | Reuse identical files | On | Before uploading, Sure looks for the same file in Paperless and links it. |
+| Tag for uploads | None | Sure adds this tag to every document it uploads. Files it finds already in Paperless are linked without it. |
 | Delete from Paperless too | Off | Deleting a statement also moves its document to Paperless's trash. If Paperless refuses or can't be reached, the statement stays. |
 | Include resets and account deletion | Off | Resetting or deleting the family also moves its linked documents to the trash. |
 
-**Permissions:** saving needs permission to add documents and view tasks in Paperless, and deleting needs permission to delete documents. Sure checks this when you turn a setting on.
+**Permissions:** saving needs permission to add documents and view tasks in Paperless, and deleting needs permission to delete documents. A tag needs permission to view tags, and to add them if Sure should create it. Sure checks this when you change a setting.
 
-**Ownership:** documents Sure adds belong to its Paperless user. To see them in Paperless yourself, add a workflow that shares that user's documents with you.
+**Tag:** type a name, and Sure says whether Paperless has that tag. If not, choose **Create tag in Paperless**. The new tag has no owner, so every Paperless user who may view tags can see it, and Paperless never adds it by itself. Sure can't find a private tag of another user, so share that tag with Sure's user before you use it. If the tag is later deleted from Paperless, uploads fail until you set it again.
+
+**Ownership:** whatever is created with an API token belongs to that token's Paperless user, so the documents Sure uploads belong to Sure's user. To see them in Paperless yourself:
+
+1. Set a **Tag for uploads** in Sure.
+2. In Paperless, add a [workflow](https://docs.paperless-ngx.com/usage/#workflows) with the trigger **Document Added**, limited to documents that have this tag.
+3. Give it an **Assignment** action that lets your user or group view the document, and edit it if you want to.
 
 **If Paperless is down,** the file stays in Sure and the statement shows **Waiting for Paperless**. Sure tries again every five minutes until Paperless is back. If the connection breaks while the file is being sent, Sure can't tell whether it arrived, so that upload fails instead.
 

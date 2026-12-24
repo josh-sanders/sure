@@ -28,12 +28,15 @@ en:
       not_found: This document isn't in Paperless any more, or Sure can no longer see it.
       outcome_unknown: The connection broke while the file was being sent, so it may or may not be in Paperless.
       rejected: Paperless didn't file it as one document.
+      tag_not_found: The tag for uploads isn't in Paperless any more. Set it again in the Statement Vault.
       timed_out: Paperless didn't finish filing it within 30 minutes.
       unauthorized: Paperless didn't accept the API token.
       unavailable: Paperless couldn't be reached.
       unsupported_version: This Paperless version doesn't offer API version 10. Sure needs Paperless-ngx 3.0 or later.
     permissions:
       add_document: Add documents
+      add_tag: Add tags
       delete_document: Delete documents
       view_paperlesstask: View tasks
+      view_tag: View tags
       view_uisettings: View UI settings

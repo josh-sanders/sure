@@ -37,6 +37,7 @@ class Provider::Paperless
   LoginPage = Class.new(Error)
   NotConnected = Class.new(Error)
   NotFound = Class.new(Error)
+  TagNotFound = Class.new(Error)
   Unauthorized = Class.new(Error)
   Unavailable = Class.new(Error)
   UnsupportedVersion = Class.new(Error)
@@ -51,6 +52,7 @@ class Provider::Paperless
   Task = Data.define(:status, :document_ids) do
     def finished? = status.in?(%w[success failure revoked])
   end
+  Tag = Data.define(:id, :name)
   Document = Data.define(:id, :title, :created_on, :filename, :content)
   Metadata = Data.define(:checksum, :size, :content_type, :filename)
 
@@ -128,9 +130,29 @@ class Provider::Paperless
   end
 
   # Sends a new document and returns the ID of the task that files it.
-  def upload(content, filename:, content_type:)
+  def upload(content, filename:, content_type:, tag_id: nil)
     file = NamedFile.new(content, filename:, content_type:)
-    parse(request(:post, "/api/documents/post_document/", body: { document: file }, timeout: DOWNLOAD_TIMEOUT)).to_s
+    # stream_body: false, because HTTParty 0.24.0 garbles any field that it streams beside a file.
+    parse(request(:post, "/api/documents/post_document/", body: { document: file, tags: tag_id }.compact,
+                  timeout: DOWNLOAD_TIMEOUT, stream_body: false)).to_s
+  end
+
+  def tag(id)
+    tag_from(get_json("/api/tags/#{Integer(id)}/"))
+  rescue NotFound
+    raise TagNotFound
+  end
+
+  # The tag with this name, in upper or lower case, if Sure can see one.
+  def find_tag(name)
+    list(path: "/api/tags/", name__iexact: name, page_size: 1).fetch("results").first&.then { tag_from(_1) }
+  end
+
+  # Without an owner, because otherwise only Sure's user could see it, and without matching, so
+  # Paperless never adds it to other documents.
+  def create_tag(name)
+    tag_from(parse(request(:post, "/api/tags/", body: { name:, owner: nil, matching_algorithm: 0 }.to_json,
+                           headers: { "Content-Type" => "application/json" })))
   end
 
   # What became of an upload, or nil when Paperless doesn't know it. A refused duplicate names the
@@ -170,9 +192,9 @@ class Provider::Paperless
       raise LoginPage
     end
 
-    def request(method, path, **options, &block)
+    def request(method, path, headers: {}, **options, &block)
       url = "#{@url}#{path}"
-      response = self.class.public_send(method, url, **guarded_request_options(url), **options, headers: request_headers, &block)
+      response = self.class.public_send(method, url, **guarded_request_options(url), **options, headers: request_headers.merge(headers), &block)
       raise_for(response.code)
       response
     rescue BlockedUrlError
@@ -199,6 +221,8 @@ class Provider::Paperless
       else raise Unavailable
       end
     end
+
+    def tag_from(data) = Tag.new(id: data.fetch("id"), name: data.fetch("name"))
 
     def document_from(data)
       Document.new(id: data.fetch("id"), title: data["title"].to_s, created_on: data["created"].to_s.first(10).presence&.to_date,

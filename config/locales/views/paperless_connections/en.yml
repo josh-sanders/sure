@@ -1,6 +1,10 @@
 ---
 en:
   paperless_connections:
+    choose_tag:
+      success: Found in Paperless.
+    create_tag:
+      success: Created in Paperless.
     destroy:
       success: Paperless disconnected.
     documents_deleted:
@@ -47,3 +51,11 @@ en:
       success: Paperless is working.
     update:
       success: Paperless connected.
+    upload_tag:
+      create: Create tag in Paperless
+      hint: Optional. A file that's already in Paperless is linked without the tag. Sure can only find tags its Paperless user may see.
+      label: Tag for uploads
+      not_found: Sure can't find this tag in Paperless, so it isn't saved yet.
+      placeholder: No tag
+      tagged: Sure adds this tag to every document it uploads.
+      untagged: Uploads aren't tagged.

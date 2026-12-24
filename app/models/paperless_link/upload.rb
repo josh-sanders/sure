@@ -32,7 +32,11 @@ class PaperlessLink::Upload
 
       # Asks even when the answer isn't used: an outage then shows before anything is sent.
       existing = @connection.with_client { _1.document_id_for(@statement.content_sha256) }
-      existing && @connection.reuse_identical_files? ? file_as(existing) : send_file
+      return file_as(existing) if existing && @connection.reuse_identical_files?
+
+      # Checked first, because Paperless refuses a deleted tag with the same answer as a kind of file it doesn't take.
+      @connection.with_client { _1.tag(@connection.upload_tag_id) } if @connection.upload_tag_id
+      send_file
     rescue Provider::Paperless::Unavailable
       @link.wait_for_paperless!
     rescue Provider::Paperless::Error => e
@@ -43,7 +47,9 @@ class PaperlessLink::Upload
       content = @statement.original_file.download
       return unless @link.claim_sending
 
-      task_id = @connection.with_client { _1.upload(content, filename: @statement.filename, content_type: @statement.content_type) }
+      task_id = @connection.with_client do |client|
+        client.upload(content, filename: @statement.filename, content_type: @statement.content_type, tag_id: @connection.upload_tag_id)
+      end
       @link.update!(task_id:)
     rescue Provider::Paperless::BadRequest
       # Paperless doesn't take this kind of file: some installs read no spreadsheets.

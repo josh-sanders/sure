@@ -785,6 +785,8 @@ Rails.application.routes.draw do
   resource :paperless_connection, only: %i[update destroy] do
     post :test
     patch :options
+    patch :tag, action: :choose_tag
+    post :tag, action: :create_tag
   end
   resources :paperless_documents, only: %i[index create]
 

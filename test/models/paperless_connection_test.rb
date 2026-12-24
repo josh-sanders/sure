@@ -67,6 +67,21 @@ class PaperlessConnectionTest < ActiveSupport::TestCase
     assert connection.connect(url: "https://new.example.test", token: "new")
   end
 
+  test "a different server clears the tag for uploads, and the same one at a new address keeps it" do
+    connection = connect_paperless(@family)
+    connection.update!(upload_tag_id: 5, upload_tag_name: "sure")
+    link_documents(7 => "%PDF-1.4 first")
+    stub_check("https://new.example.test")
+    stub_paperless_checksums("https://new.example.test", 7 => "%PDF-1.4 first")
+    assert connection.connect(url: "https://new.example.test", token: "new")
+    assert_equal [ 5, "sure" ], connection.reload.values_at(:upload_tag_id, :upload_tag_name)
+
+    connection.paperless_links.destroy_all
+    stub_check("https://other.example.test")
+    assert connection.connect(url: "https://other.example.test", token: "new")
+    assert_equal [ nil, nil ], connection.reload.values_at(:upload_tag_id, :upload_tag_name)
+  end
+
   test "locks the connection before asking a new address about the linked documents" do
     connection = connect_paperless(@family)
     link_documents(7 => "%PDF-1.4 first")

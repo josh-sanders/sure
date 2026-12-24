@@ -47,6 +47,15 @@ class PaperlessTest < ApplicationSystemTestCase
     assert_text I18n.t("paperless_connections.options.success")
     find("label[for=paperless_connection_delete_documents]").click
     assert_selector "#paperless_connection_delete_with_family:not([disabled])", visible: :all
+
+    visit account_statements_path
+    stub_paperless_tags("sure")
+    stub_request(:post, "#{PAPERLESS_URL}/api/tags/").to_return(paperless_json(id: 5, name: "sure").merge(status: 201))
+    fill_in I18n.t("paperless_connections.upload_tag.label"), with: "sure\t"
+    assert_text I18n.t("paperless_connections.upload_tag.not_found")
+    screenshots "tag", at: "#paperless_upload_tag"
+    click_on I18n.t("paperless_connections.upload_tag.create")
+    assert_text I18n.t("paperless_connections.create_tag.success")
     screenshots "options", at: "#paperless_connection"
 
     file = uploaded_file(filename: "a.csv", content_type: "text/csv", content: "a,b\n1,2\n")
@@ -75,7 +84,7 @@ class PaperlessTest < ApplicationSystemTestCase
 
       { desktop: [ 1400, 1000 ], phone: [ 390, 844 ] }.each do |size, (width, height)|
         page.driver.browser.manage.window.resize_to(width, height)
-        page.execute_script("document.querySelector(arguments[0]).scrollIntoView()", at) if at
+        page.execute_script("document.querySelector(arguments[0]).scrollIntoView({ block: 'center' })", at) if at
         sleep 0.4
         page.save_screenshot(File.join(dir, "#{name}-#{size}.png"))
       end

@@ -1,0 +1,33 @@
+<%# locals: (connection:, typed: nil, result: nil) %>
+<%# typed: a name that isn't saved, because Paperless has no such tag or connection.errors says why. %>
+<div id="paperless_upload_tag" class="space-y-2 py-4">
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+    <%= styled_form_with model: connection, url: tag_paperless_connection_path, method: :patch, class: "grow", data: { controller: "auto-submit-form" } do |form| %>
+      <%= form.text_field :upload_tag_name,
+                          label: t(".label"),
+                          value: typed || connection.upload_tag_name,
+                          placeholder: t(".placeholder"),
+                          maxlength: 128,
+                          autocomplete: "off",
+                          "aria-describedby": "paperless_upload_tag_status paperless_upload_tag_hint",
+                          data: { auto_submit_form_target: "auto", autosubmit_trigger_event: "change" } %>
+    <% end %>
+    <% if typed && connection.errors.none? %>
+      <%= render DS::Button.new(
+        text: t(".create"),
+        variant: "secondary",
+        href: tag_paperless_connection_path,
+        method: :post,
+        params: { paperless_connection: { upload_tag_name: typed } }
+      ) %>
+    <% end %>
+  </div>
+  <p id="paperless_upload_tag_status" role="status" class="text-sm <%= typed ? "text-warning" : "text-primary" %>">
+    <% if typed %>
+      <%= connection.errors.any? ? connection.errors.full_messages.to_sentence : t(".not_found") %>
+    <% else %>
+      <%= safe_join([ result, connection.upload_tag_id ? t(".tagged") : t(".untagged") ].compact, " ") %>
+    <% end %>
+  </p>
+  <p id="paperless_upload_tag_hint" class="text-xs text-secondary"><%= t(".hint") %></p>
+</div>
