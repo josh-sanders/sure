@@ -22,9 +22,19 @@ class PaperlessLink < ApplicationRecord
 
   after_create_commit -> { PaperlessUploadJob.perform_later(self) }, if: :pending?
 
-  # reason: a key of paperless.errors.
+  scope :unfinished, -> { where(status: %w[pending failed]) }
+
+  # Only the first job to send may do so, because Paperless would file the document twice.
+  def claim_sending
+    claimed = self.class.pending.where(id:, submitted_at: nil).update_all(submitted_at: Time.current) == 1
+    reload if claimed
+    claimed
+  end
+
+  # reason: a key of paperless.errors. Does nothing when another job finished the upload meanwhile.
   def fail!(reason)
-    update!(status: "failed", error: reason, task_id: nil, submitted_at: nil)
+    return unless reload.with_lock { pending? && update!(status: "failed", error: reason, task_id: nil, submitted_at: nil) }
+
     account_statement.index_in_vector_store_later
     DebugLogEntry.capture(category: "documents", level: "warn", message: "Saving a statement to Paperless failed: #{reason}",
                           source: self.class.name, provider_key: "paperless", family: account_statement.family,

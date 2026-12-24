@@ -19,8 +19,8 @@ class PaperlessLink::Upload
     if @link.task_id
       check_task
     elsif @link.submitted_at
-      # A worker stopped while sending. Sending again could store the file twice.
-      @link.fail!("outcome_unknown")
+      # Another job is sending it, or stopped while it was. Sending again could store the file twice.
+      @link.fail!("outcome_unknown") if overdue?
     else
       submit
     end
@@ -38,7 +38,8 @@ class PaperlessLink::Upload
 
     def send_file
       content = @statement.original_file.download
-      @link.update!(submitted_at: Time.current)
+      return unless @link.claim_sending
+
       task_id = @connection.with_client { _1.upload(content, filename: @statement.filename, content_type: @statement.content_type) }
       @link.update!(task_id:)
     rescue Provider::Paperless::BadRequest
@@ -69,14 +70,17 @@ class PaperlessLink::Upload
     def file_as(document_id)
       return @link.fail!("different_file") unless @connection.holds?(document_id, @statement)
 
-      blob = @statement.original_file.blob
-      @link.transaction do
+      @link.with_lock do
+        next unless @link.pending?
+
+        blob = @statement.original_file.blob
         @link.update!(status: "ready", document_id:, task_id: nil, submitted_at: nil, error: nil)
         @statement.original_file.detach
+        ActiveStorage::PurgeJob.set(wait: KEEP_FILE_FOR).perform_later(blob)
       end
-      ActiveStorage::PurgeJob.set(wait: KEEP_FILE_FOR).perform_later(blob)
       @statement.remove_vector_store_document
     rescue ActiveRecord::RecordInvalid
+      # Another statement has this document, such as one that moved to another household.
       @link.fail!("different_file")
     end
 

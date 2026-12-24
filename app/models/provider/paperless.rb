@@ -54,9 +54,11 @@ class Provider::Paperless
   Document = Data.define(:id, :title, :created_on, :filename, :content)
   Metadata = Data.define(:checksum, :size, :content_type, :filename)
 
-  # In the shape of an uploaded file, so AccountStatement.prepare_upload! can check it.
+  # In the shape of an uploaded file, so AccountStatement.prepare_upload! can check it, and with a
+  # path, so HTTParty sends it as a file part.
   class NamedFile < StringIO
     attr_reader :original_filename, :content_type
+    alias path original_filename
 
     def initialize(content, filename:, content_type:)
       super(content)
@@ -127,7 +129,7 @@ class Provider::Paperless
 
   # Sends a new document and returns the ID of the task that files it.
   def upload(content, filename:, content_type:)
-    file = UploadedFile.new(content, filename:, content_type:)
+    file = NamedFile.new(content, filename:, content_type:)
     parse(request(:post, "/api/documents/post_document/", body: { document: file }, timeout: DOWNLOAD_TIMEOUT)).to_s
   end
 
@@ -143,18 +145,6 @@ class Provider::Paperless
 
   # What Sure's Paperless user may do, such as "add_document".
   def permissions = Array(get_json("/api/ui_settings/")["permissions"])
-
-  # HTTParty sends a file part for anything with a path.
-  class UploadedFile < StringIO
-    attr_reader :original_filename, :content_type
-    alias path original_filename
-
-    def initialize(content, filename:, content_type:)
-      super(content)
-      @original_filename = filename
-      @content_type = content_type
-    end
-  end
 
   private
     # Reading the account's details is a permission of its own; without it, there's no warning.
@@ -204,6 +194,8 @@ class Provider::Paperless
       when 403 then raise Forbidden
       when 404 then raise NotFound
       when 406 then raise UnsupportedVersion
+      # Usually the upload limit of a reverse proxy in front of Paperless.
+      when 413 then raise FileTooLarge
       else raise Unavailable
       end
     end

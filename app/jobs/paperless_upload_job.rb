@@ -1,6 +1,8 @@
 # Moves a statement's file to Paperless, then comes back until Paperless has filed it.
 class PaperlessUploadJob < ApplicationJob
   queue_as :default
+  # The statement was deleted meanwhile.
+  discard_on ActiveRecord::RecordNotFound
 
   CHECK_EVERY = 15.seconds
 

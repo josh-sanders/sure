@@ -21,7 +21,7 @@ en:
       bad_request: Paperless couldn't understand this request.
       blocked_address: Sure isn't allowed to connect to this Paperless address.
       different_file: The document in Paperless isn't the same file as this statement's.
-      file_too_large: This file is over the size limit for statements.
+      file_too_large: This file is over the size limit of Sure, or of the server in front of Paperless.
       forbidden: Sure's Paperless user doesn't have permission for this.
       login_page: Paperless answered with a redirect or a web page instead of data. Check that the address starts with https if your server needs it, and that no login page blocks API requests.
       not_connected: Paperless isn't connected.

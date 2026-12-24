@@ -13,13 +13,14 @@ class PaperlessLink::UploadTest < ActiveSupport::TestCase
     stub_matching_files
   end
 
-  test "nothing is sent while saving to Paperless is off" do
+  test "a statement stays in Sure while saving to Paperless is off" do
     @connection.update!(save_new_statements: false)
 
     assert_no_enqueued_jobs(only: PaperlessUploadJob) { assert_nil upload_statement.paperless_link }
+  end
 
-    @connection.update!(save_new_statements: true)
-    statement = upload_statement(content: "date,amount\n2024-02-01,2\n")
+  test "an upload that hasn't started is dropped when saving is turned off" do
+    statement = upload_statement
     @connection.update!(save_new_statements: false)
     advance(statement)
 
@@ -52,7 +53,7 @@ class PaperlessLink::UploadTest < ActiveSupport::TestCase
     assert_requested post, times: 1
   end
 
-  test "an identical file already in Paperless is linked instead, unless reuse is off" do
+  test "an identical file already in Paperless is linked instead" do
     statement = upload_statement
     stub_matching_files(31)
     stub_paperless_document(31, file: @content, filename: "same.csv", content_type: "text/csv")
@@ -60,12 +61,26 @@ class PaperlessLink::UploadTest < ActiveSupport::TestCase
 
     assert_equal 31, statement.reload.paperless_link.document_id
     assert_not_requested :post, /paperless/
+  end
 
+  test "an identical file is sent anyway when reuse is off" do
     @connection.update!(reuse_identical_files: false)
-    second = upload_statement(content: "date,amount\n2024-02-01,2\n")
+    stub_matching_files(31)
     post = stub_upload
-    advance(second)
+    advance(upload_statement)
+
     assert_requested post
+  end
+
+  test "a document another statement already has can't be linked again" do
+    stub_paperless_document(31, file: @content, filename: "same.csv", content_type: "text/csv")
+    moved = AccountStatement.create_from_paperless!(family: @family, account: nil, document_id: 31, uploader: nil)
+    moved.update_columns(family_id: families(:empty).id)
+    stub_matching_files(31)
+    statement = upload_statement
+    advance(statement)
+
+    assert_failed statement, "different_file"
   end
 
   test "a duplicate Paperless refuses is linked when it's the same file" do
@@ -81,8 +96,8 @@ class PaperlessLink::UploadTest < ActiveSupport::TestCase
     stub_paperless_document(51, file: "changed on the way in", filename: "a.csv", content_type: "text/csv")
     stub_request(:get, "#{PAPERLESS_URL}/api/documents/52/metadata/").to_return(status: 403)
     { [ "success", [ 51 ] ] => "different_file", [ "success", [ 52 ] ] => "forbidden", [ "success", [] ] => "rejected",
-      [ "success", [ 51, 53 ] ] => "rejected", [ "failure", [] ] => "rejected", [ "revoked", [] ] => "rejected" }.each do |(status, ids), error|
-      statement = submitted_statement(content: "date,amount\n2024-01-01,#{rand(1_000_000)}\n")
+      [ "success", [ 51, 53 ] ] => "rejected", [ "failure", [] ] => "rejected", [ "revoked", [] ] => "rejected" }.each.with_index do |((status, ids), error), index|
+      statement = submitted_statement(content: "date,amount\n2024-01-01,#{index}\n")
       stub_task(status, document_ids: ids)
       advance(statement)
 
@@ -90,20 +105,57 @@ class PaperlessLink::UploadTest < ActiveSupport::TestCase
     end
   end
 
-  test "a file is never sent twice unless someone asks" do
+  test "two jobs for one upload send it once" do
+    statement = upload_statement
+    first, second = 2.times.map { PaperlessLink::Upload.new(PaperlessLink.find_by!(account_statement: statement)) }
+    post = stub_upload
+    [ first, second ].each(&:advance)
+
+    assert_requested post, times: 1
+    assert_equal [ "pending", "task-1" ], statement.paperless_link.reload.values_at(:status, :task_id)
+  end
+
+  test "a late job can't undo a finished upload" do
+    statement = submitted_statement
+    late = PaperlessLink.find_by!(account_statement: statement)
+    stub_task("success", document_ids: [ 21 ])
+    stub_paperless_document(21, file: @content, filename: statement.filename, content_type: "text/csv")
+    advance(statement)
+
+    assert_no_difference("DebugLogEntry.count") { late.fail!("timed_out") }
+    assert_equal [ "ready", 21 ], late.reload.values_at(:status, :document_id)
+  end
+
+  test "an upload whose job stopped while sending is given up, not sent again" do
+    statement = upload_statement
+    statement.paperless_link.update!(submitted_at: 1.minute.ago)
+    advance(statement)
+    assert statement.paperless_link.reload.pending?
+
+    travel(30.minutes) { advance(statement) }
+    assert_failed statement, "outcome_unknown"
+    assert_not_requested :post, /paperless/
+  end
+
+  test "a file is only sent again when someone asks" do
     statement = upload_statement
     post = stub_request(:post, "#{PAPERLESS_URL}/api/documents/post_document/").to_timeout
-    advance(statement)
-    assert_failed statement, "outcome_unknown"
-
-    statement.paperless_link.reload.update!(status: "pending", submitted_at: 1.minute.ago)
-    advance(statement)
+    2.times { advance(statement) }
     assert_failed statement, "outcome_unknown"
     assert_requested post, times: 1
 
     assert_enqueued_with(job: PaperlessUploadJob) { statement.paperless_link.reload.retry! }
     advance(statement)
     assert_requested post, times: 2
+  end
+
+  test "an upload over a reverse proxy's limit says so, and the connection still counts as working" do
+    statement = upload_statement
+    stub_request(:post, "#{PAPERLESS_URL}/api/documents/post_document/").to_return(status: 413, body: "<html>")
+    advance(statement)
+
+    assert_failed statement, "file_too_large"
+    assert_nil @connection.reload.last_error
   end
 
   test "a refused token fails the upload before anything is sent" do
@@ -151,6 +203,26 @@ class PaperlessLink::UploadTest < ActiveSupport::TestCase
     assert_not_requested :any, /paperless/
   end
 
+  test "a failed upload whose statement moved household stays in Sure when tried again" do
+    statement = upload_statement
+    statement.paperless_link.fail!("rejected")
+    statement.update_columns(family_id: families(:empty).id)
+    PaperlessLink.find_by!(account_statement: statement).retry!
+    advance(statement)
+
+    assert_nil PaperlessLink.find_by(account_statement: statement)
+    assert AccountStatement.find(statement.id).original_file.attached?
+    assert_not_requested :any, /paperless/
+  end
+
+  test "a job whose statement is gone stops" do
+    link = submitted_statement.paperless_link
+    stub_task("failure")
+    PaperlessLink.where(id: link.id).delete_all
+
+    assert_no_enqueued_jobs(only: PaperlessUploadJob) { PaperlessUploadJob.perform_now(link) }
+  end
+
   test "a kind of file Paperless doesn't take stays in Sure" do
     statement = upload_statement
     stub_request(:post, "#{PAPERLESS_URL}/api/documents/post_document/").to_return(paperless_json({ document: [ "File type text/csv not supported" ] }).merge(status: 400))
@@ -190,7 +262,7 @@ class PaperlessLink::UploadTest < ActiveSupport::TestCase
 
     def stub_upload
       stub_request(:post, "#{PAPERLESS_URL}/api/documents/post_document/")
-        .with { _1.body.to_s.include?(@content.lines.first) || _1.headers["Content-Type"].start_with?("multipart/form-data") }
+        .with { _1.body.to_s.include?("filename=\"statement.csv\"") }
         .to_return(status: 200, body: '"task-1"', headers: { "Content-Type" => "application/json" })
     end
 
