@@ -37,11 +37,11 @@ en:
       missing: Missing
       missing_hint: Sure can no longer find this file. The statement's details are kept.
       unavailable: Unavailable
+      unavailable_hint: Sure can't reach the family's Paperless right now.
       upload_failed: Not in Paperless
       upload_failed_hint: Saving this file to Paperless failed, so it's still in Sure.
       uploading: Uploading
       uploading_hint: Paperless is filing this document. Sure has the file until that's done.
-      unavailable_hint: Sure can't reach the family's Paperless right now.
     form:
       account_upload: Upload statement
       add_from_paperless: Add from Paperless

@@ -57,6 +57,8 @@ With these settings off, Sure only reads from Paperless. A family admin can turn
 
 **If an upload fails,** the file stays in Sure and the statement shows **Not in Paperless**, with the reason and a **Try again** button. This also happens when Paperless changes the file as it arrives, for example by splitting it. Sure never sends a file twice by itself.
 
+Paperless may still have filed a document whose upload failed. In Sure, only people who can see the statement can find it, by its filename. If Paperless renamed or split it, other admins and members can find the parts too, so delete them in Paperless.
+
 **File types:** CSV and XLSX files that Paperless can't read stay in Sure as usual.
 
 Unlinking a statement, deleting an account in Sure and disconnecting Paperless never delete anything in Paperless. Sure never edits a document.
@@ -77,6 +79,7 @@ Unlinking a statement, deleting an account in Sure and disconnecting Paperless n
 | Paperless couldn't be reached | The address, the certificate and your proxy settings |
 | Doesn't offer API version 10 | Update to Paperless-ngx 3.0 or later |
 | Sure's Paperless user needs these permissions first | Give Sure's user, or its group, the permissions named |
+| This file is over the size limit | Statements can be up to 25 MB. A reverse proxy in front of Paperless may allow less: nginx allows 1 MB unless you raise `client_max_body_size` |
 | A statement shows **Missing** | The document was deleted in Paperless, or is no longer shared with Sure's user. After a move to another household, the first household may have been deleted too. The statement keeps its figures. To use the file again, delete the statement and add it once more |
 
 ## Limits
