@@ -48,7 +48,7 @@ With these settings off, Sure only reads from Paperless. A family admin can turn
 | --- | --- | --- |
 | Save new statements to Paperless | Off | Files uploaded to Sure, by the web, the API, the assistant or PDF import, move to Paperless. Sure removes its own copy only once Paperless has filed exactly the same file. |
 | Reuse identical files | On | Before uploading, Sure looks for the same file in Paperless and links it. |
-| Delete from Paperless too | Off | Deleting a statement moves its document to Paperless's trash first. If Paperless refuses or can't be reached, the statement stays. |
+| Delete from Paperless too | Off | Deleting a statement also moves its document to Paperless's trash. If Paperless refuses or can't be reached, the statement stays. |
 | Include resets and account deletion | Off | Resetting or deleting the family also moves its linked documents to the trash. |
 
 **Permissions:** saving needs permission to add documents and view tasks in Paperless, and deleting needs permission to delete documents. Sure checks this when you turn a setting on.
