@@ -8,7 +8,7 @@ en:
         connect: Connect
         description: Keep statements in your own Paperless-ngx server instead of storing them again in Sure. Sure keeps the account, period, balances and reconciliation.
         how_access: Sure can use every document its Paperless user can see. Create a separate, non-admin Paperless user for Sure and share only financial documents with it.
-        how_assistant: When the assistant searches or reads documents, matching text from Paperless goes to the AI model your household uses for chat.
+        how_assistant: When the assistant searches or reads documents, matching text from Paperless goes to the AI model your household uses for chat, and stays in that chat's history.
         how_it_works: What Sure can see
         how_owner: Paperless shows documents without an owner to every user. Give each document an owner if Sure shouldn't see it.
         how_version: Sure is built for and tested on Paperless API version %{version}, which needs Paperless-ngx 3.0 or later.

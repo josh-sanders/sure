@@ -19,14 +19,14 @@ It's optional. Without a connection, the vault works as before.
 A family admin opens **Settings → Document storage**, enters the address and token, and chooses **Connect**. Sure shows how many documents it can see. If that's your whole archive, go back to steps 3 and 4.
 
 - The token is never shown again. Changing the address means entering it again.
-- Once statements are linked, Sure accepts a new address only if it's the same Paperless server, because document IDs mean something on one server only.
+- Once statements are linked, Sure accepts a new address only if every linked document it finds there is still the same file, because document IDs mean something on one server only.
 - **Disconnect** removes the token. Statements stay in Sure, and their files open again after you reconnect.
 
 ## Use it
 
 - **Add a statement:** choose **Add from Paperless** in the Statement Vault or on an account's Statements tab. Sure downloads the file once to read the period, balances and likely account, and doesn't keep it.
 - **Import transactions:** PDF import reads the file from Paperless.
-- **Ask the assistant:** document search includes Paperless, by keyword, even without an embedding model. It covers every document Sure's Paperless user can see, not only linked statements. Matching text is sent to the AI model your household uses for chat.
+- **Ask the assistant:** document search includes Paperless, by keyword, even without an embedding model. It covers every document Sure's Paperless user can see, not only linked statements. Matching text is sent to the AI model your household uses for chat, and stays in that chat's history in Sure, like everything else the assistant looks up.
 
 **Who sees what in Sure:** a document linked to an account is visible only to people who can see that account. Admins and members can find documents that aren't linked to a statement. Guests can't.
 
@@ -47,7 +47,7 @@ Sure only reads from Paperless. It never adds, changes or deletes anything there
 | Paperless didn't accept the API token | Copy the token again from Sure's user in Paperless |
 | Paperless couldn't be reached | The address, the certificate and your proxy settings |
 | Doesn't offer API version 10 | Update to Paperless-ngx 3.0 or later |
-| A statement shows **Missing** | The document was deleted in Paperless, or is no longer shared with Sure's user |
+| A statement shows **Missing** | The document was deleted in Paperless, or is no longer shared with Sure's user. After a move to another household, the first household may have been deleted too. The statement keeps its figures. To use the file again, delete the statement and add it once more |
 
 ## Limits
 

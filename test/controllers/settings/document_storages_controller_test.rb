@@ -50,17 +50,25 @@ class Settings::DocumentStoragesControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "belongs to a Paperless superuser"
   end
 
-  test "tests and disconnects" do
-    connection = connect_paperless(@family)
+  test "a failed test shows why, there and on the page" do
+    connect_paperless(@family)
     stub_request(:get, "#{PAPERLESS_URL}/api/documents/").with(query: hash_including({})).to_return(status: 503)
     post test_settings_document_storage_url
     assert_equal I18n.t("paperless.errors.unavailable"), flash[:alert]
     get settings_document_storage_url
     assert_select "[class*=destructive]", text: /couldn.t be reached/
+  end
 
+  test "testing counts the documents again" do
+    connection = connect_paperless(@family)
     stub_check
+
     post test_settings_document_storage_url
     assert_equal 3, connection.reload.document_count
+  end
+
+  test "disconnecting forgets the token" do
+    connection = connect_paperless(@family)
 
     delete settings_document_storage_url
     assert_nil connection.reload.token
