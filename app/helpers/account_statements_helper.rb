@@ -109,11 +109,22 @@ module AccountStatementsHelper
   # Says so while a file is on its way to Paperless or waiting for it, when that failed, when the last try found it gone
   # from there, or when Paperless is out of reach.
   def account_statement_file_status(statement)
-    link = statement.paperless_link
-    status = link&.waiting? ? "waiting" : { "pending" => "uploading", "failed" => "upload_failed" }.fetch(link&.status, statement.file_status)
-    return if status == "available"
+    return unless (status = file_status_to_show(statement))
 
     render DS::Pill.new(label: t("account_statements.file_status.#{status}"), tone: :warning, marker: false,
                         title: t("account_statements.file_status.#{status}_hint"))
   end
+
+  # The same in a sentence, for a statement's own page: a phone doesn't show the badge's title.
+  def account_statement_file_status_hint(statement)
+    status = file_status_to_show(statement)
+    t("account_statements.file_status.#{status}_hint") if status
+  end
+
+  private
+    def file_status_to_show(statement)
+      link = statement.paperless_link
+      status = link&.waiting? ? "waiting" : { "pending" => "uploading", "failed" => "upload_failed" }.fetch(link&.status, statement.file_status)
+      status unless status == "available"
+    end
 end

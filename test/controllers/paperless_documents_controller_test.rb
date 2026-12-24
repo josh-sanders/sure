@@ -127,6 +127,8 @@ class PaperlessDocumentsControllerTest < ActionDispatch::IntegrationTest
       assert_includes response.body, I18n.t("account_statements.file_status.missing"), url
       assert_includes response.body, file_account_statement_path(statement), url
     end
+    get account_statement_url(statement)
+    assert_select "p", I18n.t("account_statements.file_status.missing_hint")
     assert_not_requested :any, /paperless/
   end
 

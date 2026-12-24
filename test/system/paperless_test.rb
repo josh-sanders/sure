@@ -55,6 +55,11 @@ class PaperlessTest < ApplicationSystemTestCase
     visit account_statement_path(statement)
     assert_text I18n.t("account_statements.file_status.uploading")
 
+    statement.paperless_link.wait_for_paperless!
+    visit account_statement_path(statement)
+    assert_text I18n.t("account_statements.file_status.waiting_hint")
+    screenshots "waiting"
+
     statement.paperless_link.fail!("rejected")
     visit account_statement_path(statement)
     assert_text I18n.t("paperless.errors.rejected")

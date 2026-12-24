@@ -41,8 +41,8 @@
             <%= render DS::Button.new(text: t(".retry_upload"), variant: "secondary", size: "sm", href: retry_upload_account_statement_path(@statement), method: :post) %>
           <% end %>
         </div>
-      <% elsif @statement.paperless_link&.waiting? %>
-        <p class="mt-4 text-sm text-secondary"><%= t("account_statements.file_status.waiting_hint") %></p>
+      <% elsif (hint = account_statement_file_status_hint(@statement)) %>
+        <p class="mt-4 text-sm text-secondary"><%= hint %></p>
       <% end %>
     </div>
 
