@@ -149,6 +149,32 @@ class Assistant::Function::GetBalanceSheetTest < ActiveSupport::TestCase
     end
   end
 
+  test "history reports liabilities as positive amounts owed and subtracts them from net worth" do
+    user = users(:empty)
+    family = user.family
+
+    checking = family.accounts.create!(
+      owner: user, name: "Checking", balance: 0, currency: "USD", accountable: Depository.new
+    )
+    card = family.accounts.create!(
+      owner: user, name: "Card", balance: 0, currency: "USD", accountable: CreditCard.new
+    )
+
+    create_balance(account: checking, date: Date.current - 1.day, balance: 1_000)
+    create_balance(account: card, date: Date.current - 1.day, balance: 300)
+    create_balance(account: card, date: Date.current, balance: 400)
+
+    result = Assistant::Function::GetBalanceSheet.new(user).call(
+      "start_date" => (Date.current - 1.day).iso8601,
+      "end_date" => Date.current.iso8601,
+      "interval" => "1 day"
+    )
+
+    assert_equal [ 1_000.0, 1_000.0 ], result[:assets][:monthly_history][:values]
+    assert_equal [ 300.0, 400.0 ], result[:liabilities][:monthly_history][:values]
+    assert_equal [ 700.0, 600.0 ], result[:net_worth][:monthly_history][:values]
+  end
+
   private
     def captured_history_account_ids(user)
       calls = []

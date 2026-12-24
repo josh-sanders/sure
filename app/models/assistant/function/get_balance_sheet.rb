@@ -81,7 +81,7 @@ class Assistant::Function::GetBalanceSheet < Assistant::Function
       },
       liabilities: {
         current: balance_sheet.liabilities.total_money.format,
-        **historical_data(period, interval, accounts: accounts_by_classification["liability"] || [])
+        **historical_data(period, interval, accounts: accounts_by_classification["liability"] || [], favorable_direction: "down")
       },
       insights: insights_data
     }.merge(left_out_currencies(uncounted_currencies))
@@ -128,7 +128,9 @@ class Assistant::Function::GetBalanceSheet < Assistant::Function
 
     # The history spans past balances — including accounts zeroed out or
     # disabled since then — so it names its own missing currencies.
-    def historical_data(period, interval, accounts:)
+    # The builder sums assets minus liabilities; "down" flips the sign so a
+    # liabilities-only series reads as the amount owed, like its current total.
+    def historical_data(period, interval, accounts:, favorable_direction: "up")
       return { monthly_history: [] } if period.start_date == Date.current
 
       builder = Balance::ChartSeriesBuilder.new(
@@ -136,7 +138,7 @@ class Assistant::Function::GetBalanceSheet < Assistant::Function
         account_active_until_dates: BalanceSheet::HistoricalAccountScope.active_until_dates(accounts),
         currency: family.currency,
         period: period,
-        favorable_direction: "up",
+        favorable_direction: favorable_direction,
         interval: interval
       )
 
