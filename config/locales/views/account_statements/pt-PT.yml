@@ -30,9 +30,29 @@ pt-PT:
         other: "%{count} extratos carregados."
     destroy:
       failure: Não foi possível eliminar o extrato.
+      paperless_failure: O extrato foi mantido, porque o documento não pôde ser eliminado
+        do Paperless. %{error}
+      still_uploading: O ficheiro deste extrato ainda está a ser enviado para o Paperless.
+        Tente novamente daqui a pouco.
       success: Extrato eliminado.
+    file_status:
+      missing: Em falta
+      missing_hint: O Sure já não encontra este ficheiro. Os detalhes do extrato foram
+        mantidos.
+      unavailable: Indisponível
+      unavailable_hint: O Sure não consegue contactar o Paperless da família neste momento.
+      upload_failed: Não está no Paperless
+      upload_failed_hint: Não foi possível guardar este ficheiro no Paperless, por isso
+        continua no Sure.
+      uploading: A enviar
+      uploading_hint: O Paperless está a arquivar este documento. O Sure mantém o ficheiro
+        até terminar.
+      waiting: A aguardar o Paperless
+      waiting_hint: O Paperless não pode ser contactado, por isso este ficheiro continua
+        no Sure. O Sure continua a tentar sozinho.
     form:
       account_upload: Carregar extrato
+      add_from_paperless: Adicionar do Paperless
       files_hint: PDF, CSV ou XLSX. Máx. %{max_size} MB por ficheiro.
       files_label: Ficheiros de extrato
       inbox_upload: Carregar
@@ -66,6 +86,8 @@ pt-PT:
       unavailable: Não verificado
     reject:
       success: Correspondência de extrato rejeitada.
+    retry_upload:
+      success: A tentar guardar novamente este ficheiro no Paperless.
     show:
       account_label: Conta
       account_last4_hint: Últimos quatro dígitos da conta
@@ -73,6 +95,10 @@ pt-PT:
       closing_balance: Saldo de fecho
       currency: Moeda
       delete: Eliminar
+      delete_with_document: Eliminar extrato e documento
+      delete_with_document_body: Isto elimina o extrato do Sure e move o respetivo documento
+        para a Reciclagem do Paperless.
+      delete_with_document_title: Eliminar extrato e documento?
       difference: Diferença
       download: Descarregar
       institution_name_hint: Sugestão da instituição
@@ -88,6 +114,7 @@ pt-PT:
       reconciliation_title: Reconciliação
       reconciliation_unavailable: Adicione um período de extrato e um saldo de abertura ou de fecho e certifique-se de que o Sure tem histórico de saldos para essas datas.
       reject: Rejeitar
+      retry_upload: Tentar novamente
       save: Guardar extrato
       statement_amount: Extrato
       suggested_account: A conta sugerida é %{account} (confiança de %{confidence}).

@@ -1,0 +1,52 @@
+---
+nl:
+  activerecord:
+    attributes:
+      paperless_connection:
+        token: API-token
+        url: Paperless-adres
+    errors:
+      models:
+        paperless_connection:
+          attributes:
+            base:
+              missing_permissions: 'De Paperless-gebruiker van Sure heeft eerst deze
+                rechten nodig: %{permissions}.'
+            token:
+              blank: is nodig om verbinding te maken met dit adres
+            url:
+              different_server: is een andere Paperless-server dan die waarop uw gekoppelde
+                afschriften staan
+              invalid: moet een eenvoudig webadres zijn, zoals https://paperless.example.com
+  paperless:
+    errors:
+      bad_request: Paperless kon dit verzoek niet verwerken.
+      blocked_address: Sure mag geen verbinding maken met dit Paperless-adres.
+      different_file: Het document in Paperless is niet hetzelfde bestand als dat
+        van dit afschrift.
+      file_too_large: Dit bestand is groter dan de limiet van Sure of van de server
+        voor Paperless.
+      forbidden: De Paperless-gebruiker van Sure heeft hiervoor geen toestemming.
+      login_page: Paperless antwoordde met een redirect of een webpagina in plaats
+        van gegevens. Controleer of het adres met https begint als uw server dat vereist,
+        en of geen inlogpagina API-verzoeken blokkeert.
+      not_connected: Paperless is niet verbonden.
+      not_found: Dit document staat niet meer in Paperless, of Sure kan het niet meer
+        zien.
+      outcome_unknown: De verbinding is verbroken terwijl het bestand werd verzonden,
+        dus het staat mogelijk wel of niet in Paperless.
+      rejected: Paperless heeft het niet als één document opgeslagen.
+      tag_not_found: De tag voor uploads staat niet meer in Paperless. Stel de tag opnieuw
+        in via de Afschriftenkluis.
+      timed_out: Paperless heeft het opslaan niet binnen 30 minuten afgerond.
+      unauthorized: Paperless heeft het API-token niet geaccepteerd.
+      unavailable: Paperless kon niet worden bereikt.
+      unsupported_version: Deze Paperless-versie biedt API-versie 10 niet. Sure heeft
+        Paperless-ngx 3.0 of nieuwer nodig.
+    permissions:
+      add_document: Documenten toevoegen
+      add_tag: Tags toevoegen
+      delete_document: Documenten verwijderen
+      view_paperlesstask: Taken bekijken
+      view_tag: Tags bekijken
+      view_uisettings: UI-instellingen bekijken

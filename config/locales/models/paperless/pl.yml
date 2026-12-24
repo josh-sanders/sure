@@ -1,0 +1,49 @@
+---
+pl:
+  activerecord:
+    attributes:
+      paperless_connection:
+        token: Token API
+        url: Adres Paperless
+    errors:
+      models:
+        paperless_connection:
+          attributes:
+            base:
+              missing_permissions: 'Użytkownik Paperless dla Sure najpierw potrzebuje
+                tych uprawnień: %{permissions}.'
+            token:
+              blank: jest potrzebny, aby połączyć się z tym adresem
+            url:
+              different_server: to inny serwer Paperless niż ten, na którym są Twoje
+                powiązane wyciągi
+              invalid: musi być zwykłym adresem internetowym, np. https://paperless.example.com
+  paperless:
+    errors:
+      bad_request: Paperless nie zrozumiał tego żądania.
+      blocked_address: Sure nie może połączyć się z tym adresem Paperless.
+      different_file: Dokument w Paperless nie jest tym samym plikiem co ten wyciąg.
+      file_too_large: Ten plik przekracza limit rozmiaru Sure lub serwera przed Paperless.
+      forbidden: Użytkownik Paperless dla Sure nie ma do tego uprawnień.
+      login_page: Paperless odpowiedział przekierowaniem lub stroną internetową zamiast
+        danych. Sprawdź, czy adres zaczyna się od https, jeśli serwer tego wymaga,
+        oraz czy żadna strona logowania nie blokuje żądań API.
+      not_connected: Paperless nie jest połączony.
+      not_found: Tego dokumentu nie ma już w Paperless albo Sure nie może go już zobaczyć.
+      outcome_unknown: Połączenie zostało przerwane podczas wysyłania pliku, więc
+        plik może, ale nie musi być w Paperless.
+      rejected: Paperless nie zarchiwizował tego jako jednego dokumentu.
+      tag_not_found: Tagu dla wysyłanych plików nie ma już w Paperless. Ustaw go ponownie
+        w sekcji Magazyn wyciągów.
+      timed_out: Paperless nie zakończył archiwizowania w ciągu 30 minut.
+      unauthorized: Paperless nie zaakceptował tokena API.
+      unavailable: Nie udało się połączyć z Paperless.
+      unsupported_version: Ta wersja Paperless nie obsługuje wersji 10 API. Sure wymaga
+        Paperless-ngx 3.0 lub nowszego.
+    permissions:
+      add_document: Dodawanie dokumentów
+      add_tag: Dodawanie tagów
+      delete_document: Usuwanie dokumentów
+      view_paperlesstask: Wyświetlanie zadań
+      view_tag: Wyświetlanie tagów
+      view_uisettings: Wyświetlanie ustawień interfejsu

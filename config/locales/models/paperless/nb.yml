@@ -1,0 +1,52 @@
+---
+nb:
+  activerecord:
+    attributes:
+      paperless_connection:
+        token: API-token
+        url: Paperless-adresse
+    errors:
+      models:
+        paperless_connection:
+          attributes:
+            base:
+              missing_permissions: 'Sure-brukeren din i Paperless trenger disse tillatelsene
+                først: %{permissions}.'
+            token:
+              blank: er nødvendig for å koble til denne adressen
+            url:
+              different_server: er en annen Paperless-server enn den som har de koblede
+                kontoutskriftene dine
+              invalid: må være en vanlig nettadresse, for eksempel https://paperless.example.com
+  paperless:
+    errors:
+      bad_request: Paperless forsto ikke denne forespørselen.
+      blocked_address: Sure har ikke lov til å koble til denne Paperless-adressen.
+      different_file: Dokumentet i Paperless er ikke den samme filen som for denne
+        kontoutskriften.
+      file_too_large: Denne filen er større enn grensen i Sure, eller grensen for
+        serveren foran Paperless.
+      forbidden: Sure-brukeren din i Paperless har ikke tilgang til dette.
+      login_page: Paperless svarte med en omdirigering eller en nettside i stedet
+        for data. Sjekk at adressen starter med https hvis serveren din krever det,
+        og at ingen innloggingsside blokkerer API-forespørsler.
+      not_connected: Paperless er ikke koblet til.
+      not_found: Dette dokumentet finnes ikke lenger i Paperless, eller Sure kan ikke
+        se det lenger.
+      outcome_unknown: Forbindelsen brøt sammen mens filen ble sendt, så den kan være
+        eller ikke være i Paperless.
+      rejected: Paperless lagret det ikke som ett dokument.
+      tag_not_found: Taggen for opplastinger finnes ikke lenger i Paperless. Angi den på
+        nytt i Kontoutskriftsarkiv.
+      timed_out: Paperless ble ikke ferdig med å lagre det innen 30 minutter.
+      unauthorized: Paperless godtok ikke API-tokenet.
+      unavailable: Paperless kunne ikke nås.
+      unsupported_version: Denne Paperless-versjonen tilbyr ikke API-versjon 10. Sure
+        krever Paperless-ngx 3.0 eller nyere.
+    permissions:
+      add_document: Legge til dokumenter
+      add_tag: Legge til tagger
+      delete_document: Slette dokumenter
+      view_paperlesstask: Se oppgaver
+      view_tag: Se tagger
+      view_uisettings: Se brukergrensesnitt-innstillinger

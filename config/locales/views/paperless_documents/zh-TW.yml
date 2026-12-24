@@ -1,0 +1,17 @@
+---
+zh-TW:
+  paperless_documents:
+    create:
+      invalid_file: 只有未超過大小上限的 PDF、CSV 和 XLSX 檔案可以新增為對帳單。
+      success: 已從 Paperless 新增對帳單。
+    index:
+      add: 新增
+      add_document: 新增 %{title}
+      added: 已新增
+      empty: 找不到文件。
+      for_account: 將對帳單新增到 %{account}。檔案會保留在 Paperless 中。
+      for_inbox: 將對帳單新增到收件匣。檔案會保留在 Paperless 中。
+      search: 搜尋
+      search_placeholder: 在 Paperless 中搜尋
+      title: 從 Paperless 新增
+      unsupported: 不是 PDF、CSV 或 XLSX

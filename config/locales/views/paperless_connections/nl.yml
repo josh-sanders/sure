@@ -1,0 +1,83 @@
+---
+nl:
+  paperless_connections:
+    choose_tag:
+      success: Gevonden in Paperless.
+    create_tag:
+      success: Aangemaakt in Paperless.
+    destroy:
+      success: Paperless is losgekoppeld.
+    documents_deleted:
+      one: Hierdoor wordt ook 1 Paperless-document naar de prullenbak van Paperless
+        verplaatst.
+      other: Hierdoor worden ook %{count} Paperless-documenten naar de prullenbak
+        van Paperless verplaatst.
+    options:
+      delete_documents: Ook verwijderen uit Paperless
+      delete_documents_hint: Als u een afschrift in Sure verwijdert, wordt het document
+        in Paperless naar de prullenbak verplaatst. Staat dit uit, dan blijft het
+        document bewaard.
+      delete_with_family: Resets en accountverwijdering meenemen
+      delete_with_family_hint: Als u de gegevens van uw huishouden in Sure reset
+        of verwijdert, worden ook alle gekoppelde documenten in Paperless naar de
+        prullenbak verplaatst.
+      description: Wat Sure mag toevoegen aan Paperless of daar mag verwijderen.
+        Staat alles uit, dan leest Sure alleen.
+      reuse_identical_files: Identieke bestanden hergebruiken
+      reuse_identical_files_hint: Voor het uploaden zoekt Sure in Paperless naar
+        hetzelfde bestand en koppelt het, in plaats van een kopie toe te voegen.
+      save_new_statements: Nieuwe afschriften opslaan in Paperless
+      save_new_statements_hint: Bestanden die u in Sure uploadt, verhuizen naar
+        Paperless. Sure verwijdert de eigen kopie zodra Paperless precies hetzelfde
+        bestand heeft opgeslagen.
+      success: Instellingen opgeslagen.
+      title: Toevoegen en verwijderen
+    paperless_connection:
+      connect: Verbinden
+      description: Bewaar afschriften op uw eigen Paperless-ngx-server in plaats van ze opnieuw in Sure op te slaan. Sure houdt de rekening, de periode, de saldi en de afstemming bij. Bonnen en andere geüploade bestanden blijven in de eigen bestandsopslag van Sure.
+      how_access: Sure kan elk document gebruiken dat de Paperless-gebruiker kan
+        zien. Maak een aparte Paperless-gebruiker zonder beheerdersrechten voor
+        Sure aan en deel alleen financiële documenten met die gebruiker.
+      how_assistant: Wanneer de assistent documenten doorzoekt of leest, gaat passende
+        tekst uit Paperless naar het AI-model dat uw huishouden voor de chat gebruikt,
+        en blijft die in de chatgeschiedenis staan.
+      how_it_works: Wat Sure kan zien
+      how_owner: Paperless toont documenten zonder eigenaar aan elke gebruiker.
+        Geef elk document een eigenaar als Sure het niet mag zien.
+      how_version: Sure is gebouwd en getest voor Paperless API-versie %{version},
+        die Paperless-ngx 3.0 of nieuwer vereist.
+      save: Opslaan
+      title: Paperless-ngx
+      token_hint: Meld u in Paperless aan als de gebruiker van Sure, open Mijn profiel
+        en kopieer het API-authenticatietoken.
+      token_label: API-token
+      token_saved: Opgeslagen. Laat leeg om het te behouden.
+      url_label: Paperless-adres
+    status:
+      checked: "%{time} geleden gecontroleerd"
+      disconnect: Loskoppelen
+      disconnect_body: Afschriften die vanuit Paperless zijn toegevoegd, blijven
+        in Sure, maar hun bestanden openen pas weer als u opnieuw verbindt. In Paperless
+        verandert niets.
+      disconnect_title: Paperless loskoppelen?
+      disconnected: Paperless is losgekoppeld. Voer het API-token in om opnieuw
+        te verbinden.
+      documents:
+        one: Verbonden. Sure kan 1 document zien.
+        other: Verbonden. Sure kan %{count} documenten zien.
+      superuser: Dit token hoort bij een Paperless-superuser, dus Sure kan elk document
+        zien. Gebruik in plaats daarvan een aparte gebruiker zonder beheerdersrechten.
+      test: Verbinding testen
+    test:
+      success: Paperless werkt.
+    update:
+      success: Paperless verbonden.
+    upload_tag:
+      create: Tag aanmaken in Paperless
+      hint: Optioneel. Een bestand dat al in Paperless staat, wordt zonder de tag gekoppeld.
+        Sure vindt alleen tags die de Paperless-gebruiker van Sure mag zien.
+      label: Tag voor uploads
+      not_found: Sure kan deze tag niet vinden in Paperless, dus de tag is nog niet opgeslagen.
+      placeholder: Geen tag
+      tagged: Sure voegt deze tag toe aan elk document dat het uploadt.
+      untagged: Uploads krijgen geen tag.

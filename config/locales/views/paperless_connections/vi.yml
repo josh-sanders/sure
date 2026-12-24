@@ -1,0 +1,79 @@
+---
+vi:
+  paperless_connections:
+    choose_tag:
+      success: Đã tìm thấy trong Paperless.
+    create_tag:
+      success: Đã tạo trong Paperless.
+    destroy:
+      success: Đã ngắt kết nối Paperless.
+    documents_deleted:
+      one: Thao tác này cũng chuyển 1 tài liệu Paperless vào thùng rác của Paperless.
+      other: Thao tác này cũng chuyển %{count} tài liệu Paperless vào thùng rác
+        của Paperless.
+    options:
+      delete_documents: Xóa cả khỏi Paperless
+      delete_documents_hint: Xóa sao kê trong Sure sẽ chuyển tài liệu của nó vào
+        thùng rác trong Paperless. Khi tắt, tài liệu vẫn được giữ lại.
+      delete_with_family: Bao gồm đặt lại và xóa tài khoản
+      delete_with_family_hint: Đặt lại hoặc xóa dữ liệu gia đình bạn trong Sure
+        cũng sẽ chuyển mọi tài liệu đã liên kết vào thùng rác trong Paperless.
+      description: Những gì Sure được phép thêm vào Paperless hoặc xóa khỏi đó.
+        Khi tất cả đều tắt, Sure chỉ đọc.
+      reuse_identical_files: Dùng lại tệp giống hệt
+      reuse_identical_files_hint: Trước khi tải lên, Sure tìm cùng tệp trong Paperless
+        và liên kết với tệp đó thay vì thêm một bản sao.
+      save_new_statements: Lưu sao kê mới vào Paperless
+      save_new_statements_hint: Các tệp tải lên Sure sẽ được chuyển sang Paperless.
+        Sure xóa bản sao của riêng mình sau khi Paperless đã lưu đúng tệp giống
+        hệt.
+      success: Đã lưu cài đặt.
+      title: Thêm và xóa
+    paperless_connection:
+      connect: Kết nối
+      description: Giữ sao kê trên máy chủ Paperless-ngx của riêng bạn thay vì lưu lại trong Sure. Sure vẫn giữ tài khoản, kỳ, số dư và đối chiếu. Biên lai và các tệp tải lên khác vẫn nằm trong bộ nhớ tệp riêng của Sure.
+      how_access: Sure có thể dùng mọi tài liệu mà người dùng Paperless của Sure
+        nhìn thấy. Hãy tạo một người dùng Paperless riêng, không phải quản trị viên,
+        cho Sure và chỉ chia sẻ tài liệu tài chính cho người dùng đó.
+      how_assistant: Khi trợ lý tìm kiếm hoặc đọc tài liệu, phần văn bản khớp từ
+        Paperless sẽ được gửi tới mô hình AI mà gia đình bạn dùng cho trò chuyện,
+        và được lưu trong lịch sử trò chuyện đó.
+      how_it_works: Sure có thể thấy gì
+      how_owner: Paperless hiển thị các tài liệu không có chủ sở hữu cho mọi người
+        dùng. Hãy gán chủ sở hữu cho từng tài liệu nếu Sure không được phép xem.
+      how_version: Sure được xây dựng và kiểm thử với API Paperless phiên bản %{version},
+        cần Paperless-ngx 3.0 trở lên.
+      save: Lưu
+      title: Paperless-ngx
+      token_hint: Trong Paperless, đăng nhập bằng người dùng của Sure, mở Hồ sơ
+        Cá nhân và sao chép token xác thực API.
+      token_label: Token API
+      token_saved: Đã lưu. Để trống để giữ nguyên.
+      url_label: Địa chỉ Paperless
+    status:
+      checked: Đã kiểm tra cách đây %{time}
+      disconnect: Ngắt kết nối
+      disconnect_body: Các sao kê được thêm từ Paperless vẫn còn trong Sure, nhưng
+        tệp của chúng sẽ không mở được cho tới khi bạn kết nối lại. Không có gì
+        thay đổi trong Paperless.
+      disconnect_title: Ngắt kết nối Paperless?
+      disconnected: Paperless đã bị ngắt kết nối. Nhập token API để kết nối lại.
+      documents:
+        one: Đã kết nối. Sure thấy được 1 tài liệu.
+        other: Đã kết nối. Sure thấy được %{count} tài liệu.
+      superuser: Token này thuộc về một superuser của Paperless, nên Sure có thể
+        thấy mọi tài liệu. Hãy dùng một người dùng riêng, không phải quản trị viên.
+      test: Kiểm tra kết nối
+    test:
+      success: Paperless hoạt động bình thường.
+    update:
+      success: Đã kết nối Paperless.
+    upload_tag:
+      create: Tạo nhãn trong Paperless
+      hint: Không bắt buộc. Tệp đã có trong Paperless được liên kết mà không gắn nhãn.
+        Sure chỉ tìm được các nhãn mà người dùng Paperless của Sure được phép xem.
+      label: Nhãn cho tệp tải lên
+      not_found: Sure không tìm thấy nhãn này trong Paperless, nên nhãn chưa được lưu.
+      placeholder: Không có nhãn
+      tagged: Sure gắn nhãn này cho mọi tài liệu mà Sure tải lên.
+      untagged: Tệp tải lên không được gắn nhãn.

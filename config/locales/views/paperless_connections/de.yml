@@ -1,0 +1,83 @@
+---
+de:
+  paperless_connections:
+    choose_tag:
+      success: In Paperless gefunden.
+    create_tag:
+      success: In Paperless erstellt.
+    destroy:
+      success: Paperless getrennt.
+    documents_deleted:
+      one: Dadurch wird außerdem 1 Paperless-Dokument in den Papierkorb von Paperless
+        verschoben.
+      other: Dadurch werden außerdem %{count} Paperless-Dokumente in den Papierkorb
+        von Paperless verschoben.
+    options:
+      delete_documents: Auch in Paperless löschen
+      delete_documents_hint: Wenn du einen Kontoauszug in Sure löschst, wird sein
+        Dokument in Paperless in den Papierkorb verschoben. Ist diese Option aus,
+        bleibt das Dokument erhalten.
+      delete_with_family: Zurücksetzen und Kontolöschung einbeziehen
+      delete_with_family_hint: Wenn du die Daten deiner Familie in Sure zurücksetzt
+        oder löschst, werden auch alle verknüpften Dokumente in Paperless in den
+        Papierkorb verschoben.
+      description: Was Sure in Paperless hinzufügen oder dort löschen darf. Sind
+        alle Optionen aus, liest Sure nur.
+      reuse_identical_files: Identische Dateien wiederverwenden
+      reuse_identical_files_hint: Vor dem Hochladen sucht Sure in Paperless nach
+        derselben Datei und verknüpft sie, statt eine Kopie hinzuzufügen.
+      save_new_statements: Neue Kontoauszüge in Paperless speichern
+      save_new_statements_hint: In Sure hochgeladene Dateien wandern nach Paperless.
+        Sure entfernt die eigene Kopie, sobald Paperless genau dieselbe Datei abgelegt
+        hat.
+      success: Einstellungen gespeichert.
+      title: Hinzufügen und Löschen
+    paperless_connection:
+      connect: Verbinden
+      description: Bewahre Kontoauszüge auf deinem eigenen Paperless-ngx-Server auf, statt sie noch einmal in Sure zu speichern. Sure behält Konto, Zeitraum, Salden und Abgleich. Belege und andere hochgeladene Dateien bleiben im eigenen Dateispeicher von Sure.
+      how_access: Sure kann jedes Dokument nutzen, das sein Paperless-Benutzer sehen
+        kann. Leg für Sure einen eigenen Paperless-Benutzer ohne Adminrechte an
+        und teile nur Finanzdokumente mit ihm.
+      how_assistant: Wenn der Assistent Dokumente durchsucht oder liest, geht passender
+        Text aus Paperless an das KI-Modell, das deine Familie für den Chat nutzt,
+        und bleibt im Chatverlauf.
+      how_it_works: Was Sure sehen kann
+      how_owner: Paperless zeigt Dokumente ohne Besitzer allen Benutzern. Gib jedem
+        Dokument einen Besitzer, wenn Sure es nicht sehen soll.
+      how_version: Sure ist für die Paperless-API-Version %{version} gebaut und
+        getestet, die Paperless-ngx 3.0 oder neuer braucht.
+      save: Speichern
+      title: Paperless-ngx
+      token_hint: Melde dich in Paperless als Sure-Benutzer an, öffne Mein Profil
+        und kopiere den API-Authentifizierungstoken.
+      token_label: API-Token
+      token_saved: Gespeichert. Lass das Feld leer, um ihn zu behalten.
+      url_label: Paperless-Adresse
+    status:
+      checked: Vor %{time} geprüft
+      disconnect: Trennen
+      disconnect_body: Aus Paperless hinzugefügte Kontoauszüge bleiben in Sure,
+        aber ihre Dateien lassen sich erst öffnen, wenn du dich erneut verbindest.
+        In Paperless ändert sich nichts.
+      disconnect_title: Paperless trennen?
+      disconnected: Paperless ist getrennt. Gib den API-Token ein, um dich erneut
+        zu verbinden.
+      documents:
+        one: Verbunden. Sure kann 1 Dokument sehen.
+        other: Verbunden. Sure kann %{count} Dokumente sehen.
+      superuser: Dieser Token gehört einem Paperless-Superuser, daher kann Sure
+        jedes Dokument sehen. Nutze stattdessen einen eigenen Benutzer ohne Adminrechte.
+      test: Verbindung testen
+    test:
+      success: Paperless funktioniert.
+    update:
+      success: Paperless verbunden.
+    upload_tag:
+      create: Tag in Paperless erstellen
+      hint: Optional. Eine Datei, die schon in Paperless ist, wird ohne den Tag verknüpft.
+        Sure findet nur Tags, die sein Paperless-Benutzer sehen darf.
+      label: Tag für hochgeladene Dateien
+      not_found: Sure findet diesen Tag nicht in Paperless, daher ist er noch nicht gespeichert.
+      placeholder: Kein Tag
+      tagged: Sure fügt diesen Tag jedem Dokument hinzu, das es hochlädt.
+      untagged: Hochgeladene Dateien bekommen keinen Tag.

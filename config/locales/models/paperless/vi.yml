@@ -1,0 +1,51 @@
+---
+vi:
+  activerecord:
+    attributes:
+      paperless_connection:
+        token: Token API
+        url: Địa chỉ Paperless
+    errors:
+      models:
+        paperless_connection:
+          attributes:
+            base:
+              missing_permissions: 'Người dùng Paperless của Sure cần các quyền sau
+                trước: %{permissions}.'
+            token:
+              blank: là bắt buộc để kết nối với địa chỉ này
+            url:
+              different_server: là một máy chủ Paperless khác với máy chủ đang lưu
+                các sao kê đã liên kết của bạn
+              invalid: phải là một địa chỉ web thông thường, chẳng hạn như https://paperless.example.com
+  paperless:
+    errors:
+      bad_request: Paperless không hiểu yêu cầu này.
+      blocked_address: Sure không được phép kết nối với địa chỉ Paperless này.
+      different_file: Tài liệu trong Paperless không phải là cùng tệp với sao kê này.
+      file_too_large: Tệp này vượt quá giới hạn kích thước của Sure hoặc của máy chủ
+        đứng trước Paperless.
+      forbidden: Người dùng Paperless của Sure không có quyền cho việc này.
+      login_page: Paperless trả về chuyển hướng hoặc trang web thay vì dữ liệu. Hãy
+        kiểm tra xem địa chỉ có bắt đầu bằng https nếu máy chủ của bạn yêu cầu, và
+        không có trang đăng nhập nào chặn yêu cầu API.
+      not_connected: Paperless chưa được kết nối.
+      not_found: Tài liệu này không còn trong Paperless, hoặc Sure không còn thấy
+        nó.
+      outcome_unknown: Kết nối bị gián đoạn khi đang gửi tệp, nên tệp có thể có hoặc
+        không có trong Paperless.
+      rejected: Paperless không lưu nó thành một tài liệu.
+      tag_not_found: Nhãn cho tệp tải lên không còn trong Paperless. Hãy đặt lại trong Kho
+        lưu trữ sao kê.
+      timed_out: Paperless không hoàn tất việc lưu trong vòng 30 phút.
+      unauthorized: Paperless không chấp nhận token API.
+      unavailable: Không thể kết nối tới Paperless.
+      unsupported_version: Phiên bản Paperless này không hỗ trợ API phiên bản 10.
+        Sure cần Paperless-ngx 3.0 trở lên.
+    permissions:
+      add_document: Thêm tài liệu
+      add_tag: Thêm nhãn
+      delete_document: Xóa tài liệu
+      view_paperlesstask: Xem tác vụ
+      view_tag: Xem nhãn
+      view_uisettings: Xem cài đặt giao diện

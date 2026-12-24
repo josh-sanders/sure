@@ -1,0 +1,19 @@
+---
+hu:
+  paperless_documents:
+    create:
+      invalid_file: Csak a méretkorláton belüli PDF, CSV és XLSX fájlok adhatók hozzá
+        kimutatásként.
+      success: A kimutatás hozzáadva a Paperlessből.
+    index:
+      add: Hozzáadás
+      add_document: "%{title} hozzáadása"
+      added: Hozzáadva
+      empty: Nincs találat.
+      for_account: Kimutatást ad a(z) %{account} számlához. A fájl a Paperlessben
+        marad.
+      for_inbox: Kimutatást ad a beérkezőhöz. A fájl a Paperlessben marad.
+      search: Keresés
+      search_placeholder: Keresés a Paperlessben
+      title: Hozzáadás a Paperlessből
+      unsupported: Nem PDF, CSV vagy XLSX

@@ -36,9 +36,28 @@ ru:
         other: "%{count} выписки загружены."
     destroy:
       failure: Не удалось удалить выписку.
+      paperless_failure: Выписка сохранена, потому что её документ не удалось удалить из
+        Paperless. %{error}
+      still_uploading: Файл этой выписки всё ещё загружается в Paperless. Попробуйте снова
+        через минуту.
       success: Выписка удалена.
+    file_status:
+      missing: Не найден
+      missing_hint: Sure больше не может найти этот файл. Данные выписки сохранены.
+      unavailable: Недоступно
+      unavailable_hint: Sure сейчас не может связаться с Paperless семьи.
+      upload_failed: Нет в Paperless
+      upload_failed_hint: Не удалось сохранить этот файл в Paperless, поэтому он остаётся
+        в Sure.
+      uploading: Загрузка
+      uploading_hint: Paperless сохраняет этот документ. Sure хранит файл, пока это не
+        завершится.
+      waiting: Ожидание Paperless
+      waiting_hint: Не удаётся связаться с Paperless, поэтому файл остаётся в Sure. Sure
+        будет повторять попытки сам.
     form:
       account_upload: Загрузить выписку
+      add_from_paperless: Добавить из Paperless
       files_hint: PDF, CSV или XLSX. Максимум %{max_size}МБ на файл.
       files_label: Файлы выписок
       inbox_upload: Загрузить
@@ -73,6 +92,8 @@ ru:
       unavailable: Не проверено
     reject:
       success: Совпадение выписки отклонено.
+    retry_upload:
+      success: Повторная попытка сохранить этот файл в Paperless.
     show:
       account_label: Счёт
       account_last4_hint: Последние четыре цифры счёта
@@ -80,6 +101,10 @@ ru:
       closing_balance: Закрывающий баланс
       currency: Валюта
       delete: Удалить
+      delete_with_document: Удалить выписку и документ
+      delete_with_document_body: Выписка будет удалена из Sure, а её документ перенесён
+        в корзину Paperless.
+      delete_with_document_title: Удалить выписку и документ?
       difference: Разница
       download: Скачать
       institution_name_hint: Подсказка учреждения
@@ -96,6 +121,7 @@ ru:
       reconciliation_unavailable: Добавьте период выписки и начальный или закрывающий
         баланс, затем убедитесь, что Sure имеет историю баланса за эти даты.
       reject: Отклонить
+      retry_upload: Повторить
       save: Сохранить выписку
       statement_amount: Выписка
       suggested_account: Предлагаемый счёт — %{account} (%{confidence} уверенность).

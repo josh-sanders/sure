@@ -1,0 +1,81 @@
+---
+uk:
+  paperless_connections:
+    choose_tag:
+      success: Знайдено в Paperless.
+    create_tag:
+      success: Створено в Paperless.
+    destroy:
+      success: Paperless від'єднано.
+    documents_deleted:
+      few: Також перемістить у смітник Paperless %{count} документи Paperless.
+      many: Також перемістить у смітник Paperless %{count} документів Paperless.
+      one: Також перемістить у смітник Paperless %{count} документ Paperless.
+      other: Також перемістить у смітник Paperless %{count} документа Paperless.
+    options:
+      delete_documents: Видаляти також з Paperless
+      delete_documents_hint: Видалення виписки в Sure переміщує її документ у смітник
+        Paperless. Якщо вимкнено, документ залишається.
+      delete_with_family: Включити скидання і видалення облікового запису
+      delete_with_family_hint: Скидання або видалення даних сім'ї в Sure також переміщує
+        всі прив'язані документи у смітник Paperless.
+      description: Що Sure може додавати до Paperless або видаляти там. Коли все
+        вимкнено, Sure лише читає.
+      reuse_identical_files: Повторно використовувати однакові файли
+      reuse_identical_files_hint: Перед надсиланням Sure шукає той самий файл у
+        Paperless і прив'язує його, замість того щоб додавати копію.
+      save_new_statements: Зберігати нові виписки в Paperless
+      save_new_statements_hint: Файли, завантажені в Sure, переходять до Paperless.
+        Sure видаляє власну копію, коли Paperless зберіг точно такий самий файл.
+      success: Налаштування збережено.
+      title: Додавання і видалення
+    paperless_connection:
+      connect: Під'єднати
+      description: Зберігайте виписки на власному сервері Paperless-ngx замість повторного збереження в Sure. Sure зберігає рахунок, період, баланси та звірку. Чеки та інші завантажені файли залишаються у власному сховищі Sure.
+      how_access: Sure може використовувати всі документи, які бачить його користувач
+        Paperless. Створіть окремого користувача Paperless без прав адміністратора
+        для Sure і відкрийте йому лише фінансові документи.
+      how_assistant: Коли асистент шукає або читає документи, відповідний текст
+        із Paperless надсилається до ШІ-моделі, яку використовує ваша сім'я для
+        чату, і зберігається в історії цього чату.
+      how_it_works: Що бачить Sure
+      how_owner: Paperless показує документи без власника всім користувачам. Призначте
+        власника кожному документу, який Sure не повинен бачити.
+      how_version: Sure створено і протестовано для API Paperless версії %{version},
+        якій потрібен Paperless-ngx 3.0 або новіший.
+      save: Зберегти
+      title: Paperless-ngx
+      token_hint: У Paperless увійдіть як користувач Sure, відкрийте «Мій обліковий
+        запис» і скопіюйте API-токен автентифікації.
+      token_label: API-токен
+      token_saved: Збережено. Залиште поле порожнім, щоб не змінювати.
+      url_label: Адреса Paperless
+    status:
+      checked: Перевірено %{time} тому
+      disconnect: Від'єднати
+      disconnect_body: Виписки, додані з Paperless, залишаться в Sure, але їхні
+        файли не відкриватимуться, доки ви знову не під'єднаєтесь. У Paperless нічого
+        не змінюється.
+      disconnect_title: Від'єднати Paperless?
+      disconnected: Paperless від'єднано. Введіть API-токен, щоб під'єднатися знову.
+      documents:
+        few: Під'єднано. Sure бачить %{count} документи.
+        many: Під'єднано. Sure бачить %{count} документів.
+        one: Під'єднано. Sure бачить %{count} документ.
+        other: Під'єднано. Sure бачить %{count} документа.
+      superuser: Цей токен належить суперкористувачу Paperless, тож Sure бачить
+        усі документи. Натомість використайте окремого користувача без прав адміністратора.
+      test: Перевірити з'єднання
+    test:
+      success: Paperless працює.
+    update:
+      success: Paperless під'єднано.
+    upload_tag:
+      create: Створити тег у Paperless
+      hint: Необов'язково. Файл, який уже є в Paperless, прив'язується без тегу. Sure
+        знаходить лише ті теги, які бачить його користувач Paperless.
+      label: Тег для надсилань
+      not_found: Sure не знаходить цей тег у Paperless, тому його ще не збережено.
+      placeholder: Без тегу
+      tagged: Sure додає цей тег до кожного документа, який надсилає.
+      untagged: Надіслані документи не отримують тегу.

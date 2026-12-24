@@ -1,0 +1,64 @@
+---
+zh-TW:
+  paperless_connections:
+    choose_tag:
+      success: 已在 Paperless 中找到。
+    create_tag:
+      success: 已在 Paperless 中建立。
+    destroy:
+      success: 已中斷 Paperless 連線。
+    documents_deleted:
+      one: 這也會將 1 份 Paperless 文件移到 Paperless 的垃圾桶。
+      other: 這也會將 %{count} 份 Paperless 文件移到 Paperless 的垃圾桶。
+    options:
+      delete_documents: 同時從 Paperless 刪除
+      delete_documents_hint: 在 Sure 刪除對帳單會將其文件移到 Paperless 的垃圾桶。關閉時，文件會保留。
+      delete_with_family: 包括重設和刪除帳號
+      delete_with_family_hint: 在 Sure 重設或刪除您家庭的資料時，也會將每份已連結的文件移到 Paperless 的垃圾桶。
+      description: Sure 可以新增到 Paperless 或在那裡刪除的內容。全部關閉時，Sure 只會讀取。
+      reuse_identical_files: 重複使用相同檔案
+      reuse_identical_files_hint: 上傳前，Sure 會在 Paperless 中尋找相同的檔案，並連結它，而不是新增一份副本。
+      save_new_statements: 將新對帳單儲存到 Paperless
+      save_new_statements_hint: 上傳到 Sure 的檔案會移到 Paperless。Paperless 歸檔完全相同的檔案後，Sure
+        會刪除自己的副本。
+      success: 設定已儲存。
+      title: 新增與刪除
+    paperless_connection:
+      connect: 連線
+      description: 將對帳單保存在您自己的 Paperless-ngx 伺服器中，而不是在 Sure 再存一份。Sure 仍會保留帳戶、期間、餘額和對帳資料。收據和其他上傳的檔案仍保存在 Sure 自己的檔案儲存空間中。
+      how_access: Sure 可以使用其 Paperless 使用者能看到的每份文件。請為 Sure 建立一個獨立的非管理員 Paperless
+        使用者，並只與它共用財務文件。
+      how_assistant: 助理搜尋或閱讀文件時，Paperless 中相符的文字會送到您家庭用於聊天的 AI 模型，並保留在該聊天的紀錄中。
+      how_it_works: Sure 能看到什麼
+      how_owner: Paperless 會將沒有擁有者的文件顯示給所有使用者。如果 Sure 不應看到某份文件，請為它指定擁有者。
+      how_version: Sure 是針對 Paperless API 版本 %{version} 建置並測試的，該版本需要 Paperless-ngx
+        3.0 或更新版本。
+      save: 儲存
+      title: Paperless-ngx
+      token_hint: 在 Paperless 中以 Sure 使用者身分登入，開啟「我的設定檔」，然後複製 API 驗證權杖。
+      token_label: API 權杖
+      token_saved: 已儲存。留空即可保留目前的設定。
+      url_label: Paperless 位址
+    status:
+      checked: "%{time}前檢查"
+      disconnect: 中斷連線
+      disconnect_body: 從 Paperless 新增的對帳單會保留在 Sure 中，但在您重新連線前無法開啟其檔案。Paperless 中的內容不會有任何變動。
+      disconnect_title: 要中斷 Paperless 連線嗎？
+      disconnected: Paperless 已中斷連線。請輸入 API 權杖以重新連線。
+      documents:
+        one: 已連線。Sure 可以看到 1 份文件。
+        other: 已連線。Sure 可以看到 %{count} 份文件。
+      superuser: 這個權杖屬於 Paperless 超級使用者，因此 Sure 可以看到每份文件。請改用獨立的非管理員使用者。
+      test: 測試連線
+    test:
+      success: Paperless 運作正常。
+    update:
+      success: Paperless 已連線。
+    upload_tag:
+      create: 在 Paperless 中建立標籤
+      hint: 選填。Paperless 中已有的檔案在連結時不會加上此標籤。Sure 只能找到其 Paperless 使用者有權檢視的標籤。
+      label: 上傳標籤
+      not_found: Sure 在 Paperless 中找不到此標籤，因此尚未儲存。
+      placeholder: 無標籤
+      tagged: Sure 會為其上傳的每份文件加上此標籤。
+      untagged: 上傳的文件不會加上標籤。

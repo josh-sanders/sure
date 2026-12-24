@@ -1,0 +1,50 @@
+---
+hu:
+  activerecord:
+    attributes:
+      paperless_connection:
+        token: API-token
+        url: Paperless-cím
+    errors:
+      models:
+        paperless_connection:
+          attributes:
+            base:
+              missing_permissions: 'A Sure Paperless-felhasználójának először ezekre
+                a jogosultságokra van szüksége: %{permissions}.'
+            token:
+              blank: szükséges ehhez a címhez való kapcsolódáshoz
+            url:
+              different_server: másik Paperless-kiszolgáló, mint amelyen a hozzákapcsolt
+                kimutatásaid vannak
+              invalid: egyszerű webcím legyen, például https://paperless.example.com
+  paperless:
+    errors:
+      bad_request: A Paperless nem értette ezt a kérést.
+      blocked_address: A Sure nem kapcsolódhat ehhez a Paperless-címhez.
+      different_file: A Paperlessben lévő dokumentum nem ugyanaz a fájl, mint ennek
+        a kimutatásnak a fájlja.
+      file_too_large: Ez a fájl meghaladja a Sure vagy a Paperless előtt álló kiszolgáló
+        méretkorlátját.
+      forbidden: A Sure Paperless-felhasználójának nincs jogosultsága ehhez.
+      login_page: A Paperless átirányítással vagy weboldallal válaszolt adatok helyett.
+        Ellenőrizd, hogy a cím https-sel kezdődik-e, ha a kiszolgálód ezt igényli,
+        és hogy nem blokkolja-e bejelentkezési oldal az API-kéréseket.
+      not_connected: A Paperless nincs csatlakoztatva.
+      not_found: Ez a dokumentum már nincs a Paperlessben, vagy a Sure már nem látja.
+      outcome_unknown: A kapcsolat megszakadt a fájl küldése közben, ezért lehet,
+        hogy a fájl a Paperlessben van, de az is lehet, hogy nincs.
+      rejected: A Paperless nem egyetlen dokumentumként tárolta.
+      tag_not_found: A feltöltések címkéje már nincs a Paperlessben. Állítsd be újra a Kimutatástárban.
+      timed_out: A Paperless 30 percen belül nem fejezte be a tárolást.
+      unauthorized: A Paperless nem fogadta el az API-tokent.
+      unavailable: A Paperless nem érhető el.
+      unsupported_version: Ez a Paperless-verzió nem kínálja a 10-es API-verziót.
+        A Sure-hoz Paperless-ngx 3.0 vagy újabb kell.
+    permissions:
+      add_document: Dokumentumok hozzáadása
+      add_tag: Címkék hozzáadása
+      delete_document: Dokumentumok törlése
+      view_paperlesstask: Feladatok megtekintése
+      view_tag: Címkék megtekintése
+      view_uisettings: Felületbeállítások megtekintése

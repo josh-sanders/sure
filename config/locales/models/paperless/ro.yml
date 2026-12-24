@@ -1,0 +1,53 @@
+---
+ro:
+  activerecord:
+    attributes:
+      paperless_connection:
+        token: Token API
+        url: Adresa Paperless
+    errors:
+      models:
+        paperless_connection:
+          attributes:
+            base:
+              missing_permissions: 'Utilizatorul Paperless al Sure are nevoie mai
+                întâi de aceste permisiuni: %{permissions}.'
+            token:
+              blank: este necesar pentru a te conecta la această adresă
+            url:
+              different_server: este un server Paperless diferit de cel care conține
+                extrasele tale de cont asociate
+              invalid: trebuie să fie o adresă web simplă, de exemplu https://paperless.example.com
+  paperless:
+    errors:
+      bad_request: Paperless nu a putut înțelege această cerere.
+      blocked_address: Sure nu are voie să se conecteze la această adresă Paperless.
+      different_file: Documentul din Paperless nu este același fișier cu cel al acestui
+        extras de cont.
+      file_too_large: Acest fișier depășește limita de dimensiune a Sure sau pe cea
+        a serverului din fața Paperless.
+      forbidden: Utilizatorul Paperless al Sure nu are permisiunea necesară pentru
+        aceasta.
+      login_page: Paperless a răspuns cu o redirecționare sau cu o pagină web în loc
+        de date. Verifică dacă adresa începe cu https, dacă serverul tău o cere, și
+        dacă nicio pagină de autentificare nu blochează cererile API.
+      not_connected: Paperless nu este conectat.
+      not_found: Acest document nu mai este în Paperless sau Sure nu îl mai poate
+        vedea.
+      outcome_unknown: Conexiunea s-a întrerupt în timpul trimiterii fișierului, așa
+        că este posibil să fie sau să nu fie în Paperless.
+      rejected: Paperless nu l-a salvat ca un singur document.
+      tag_not_found: Eticheta pentru încărcări nu mai este în Paperless. Seteaz-o din nou
+        în setările Paperless din Sure.
+      timed_out: Paperless nu a terminat salvarea în 30 de minute.
+      unauthorized: Paperless nu a acceptat tokenul API.
+      unavailable: Nu s-a putut stabili legătura cu Paperless.
+      unsupported_version: Această versiune de Paperless nu oferă versiunea 10 a API-ului.
+        Sure are nevoie de Paperless-ngx 3.0 sau mai nou.
+    permissions:
+      add_document: Adaugă documente
+      add_tag: Adaugă etichete
+      delete_document: Șterge documente
+      view_paperlesstask: Vizualizează sarcinile
+      view_tag: Vizualizează etichetele
+      view_uisettings: Vizualizează setările interfeței

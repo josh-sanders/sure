@@ -30,9 +30,29 @@ de:
         other: "%{count} Kontoauszüge hochgeladen."
     destroy:
       failure: Kontoauszug konnte nicht gelöscht werden.
+      paperless_failure: Der Kontoauszug wurde behalten, weil sein Dokument nicht aus Paperless
+        gelöscht werden konnte. %{error}
+      still_uploading: Die Datei dieses Kontoauszugs wird noch nach Paperless hochgeladen.
+        Versuch es gleich noch einmal.
       success: Kontoauszug gelöscht.
+    file_status:
+      missing: Fehlt
+      missing_hint: Sure kann diese Datei nicht mehr finden. Die Details des Kontoauszugs
+        bleiben erhalten.
+      unavailable: Nicht erreichbar
+      unavailable_hint: Sure kann gerade nicht auf das Paperless der Familie zugreifen.
+      upload_failed: Nicht in Paperless
+      upload_failed_hint: Das Speichern dieser Datei in Paperless ist fehlgeschlagen,
+        daher liegt sie noch in Sure.
+      uploading: Wird hochgeladen
+      uploading_hint: Paperless legt dieses Dokument gerade ab. Sure behält die Datei,
+        bis das erledigt ist.
+      waiting: Wartet auf Paperless
+      waiting_hint: Paperless ist nicht erreichbar, deshalb liegt diese Datei noch in
+        Sure. Sure versucht es selbstständig weiter.
     form:
       account_upload: Kontoauszug hochladen
+      add_from_paperless: Aus Paperless hinzufügen
       files_hint: PDF, CSV oder XLSX. Max. %{max_size} MB pro Datei.
       files_label: Kontoauszugsdateien
       inbox_upload: Hochladen
@@ -66,6 +86,8 @@ de:
       unavailable: Nicht geprüft
     reject:
       success: Kontoauszug-Zuordnung abgelehnt.
+    retry_upload:
+      success: Das Speichern dieser Datei in Paperless wird erneut versucht.
     show:
       account_label: Konto
       account_last4_hint: Letzte vier Ziffern des Kontos
@@ -73,6 +95,10 @@ de:
       closing_balance: Schlusssaldo
       currency: Währung
       delete: Löschen
+      delete_with_document: Kontoauszug und Dokument löschen
+      delete_with_document_body: Das löscht den Kontoauszug aus Sure und verschiebt sein
+        Dokument in Paperless in den Papierkorb.
+      delete_with_document_title: Kontoauszug und Dokument löschen?
       difference: Differenz
       download: Herunterladen
       institution_name_hint: Hinweis zum Institut
@@ -88,6 +114,7 @@ de:
       reconciliation_title: Abgleich
       reconciliation_unavailable: Füg einen Kontoauszugszeitraum und einen Anfangs- oder Schlusssaldo hinzu und stell sicher, dass Sure für diese Daten einen Saldoverlauf hat.
       reject: Ablehnen
+      retry_upload: Erneut versuchen
       save: Kontoauszug speichern
       statement_amount: Kontoauszug
       suggested_account: Vorgeschlagenes Konto ist %{account} (%{confidence} Konfidenz).

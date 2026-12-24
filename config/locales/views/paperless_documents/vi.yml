@@ -1,0 +1,18 @@
+---
+vi:
+  paperless_documents:
+    create:
+      invalid_file: Chỉ các tệp PDF, CSV và XLSX dưới giới hạn kích thước mới có thể
+        thêm làm sao kê.
+      success: Đã thêm sao kê từ Paperless.
+    index:
+      add: Thêm
+      add_document: Thêm %{title}
+      added: Đã thêm
+      empty: Không tìm thấy tài liệu nào.
+      for_account: Thêm sao kê vào %{account}. Tệp vẫn ở trong Paperless.
+      for_inbox: Thêm sao kê vào hộp thư đến. Tệp vẫn ở trong Paperless.
+      search: Tìm kiếm
+      search_placeholder: Tìm trong Paperless
+      title: Thêm từ Paperless
+      unsupported: Không phải PDF, CSV hoặc XLSX

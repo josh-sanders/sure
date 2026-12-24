@@ -1,0 +1,18 @@
+---
+nl:
+  paperless_documents:
+    create:
+      invalid_file: Alleen PDF-, CSV- en XLSX-bestanden onder de groottelimiet kunnen
+        als afschrift worden toegevoegd.
+      success: Afschrift toegevoegd vanuit Paperless.
+    index:
+      add: Toevoegen
+      add_document: "%{title} toevoegen"
+      added: Toegevoegd
+      empty: Geen documenten gevonden.
+      for_account: Voegt een afschrift toe aan %{account}. Het bestand blijft in Paperless.
+      for_inbox: Voegt een afschrift toe aan de inbox. Het bestand blijft in Paperless.
+      search: Zoeken
+      search_placeholder: Zoeken in Paperless
+      title: Toevoegen vanuit Paperless
+      unsupported: Geen PDF, CSV of XLSX

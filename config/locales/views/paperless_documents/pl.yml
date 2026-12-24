@@ -1,0 +1,18 @@
+---
+pl:
+  paperless_documents:
+    create:
+      invalid_file: Jako wyciągi można dodać tylko pliki PDF, CSV i XLSX poniżej limitu
+        rozmiaru.
+      success: Dodano wyciąg z Paperless.
+    index:
+      add: Dodaj
+      add_document: Dodaj %{title}
+      added: Dodano
+      empty: Nie znaleziono dokumentów.
+      for_account: Dodaje wyciąg do konta %{account}. Plik pozostaje w Paperless.
+      for_inbox: Dodaje wyciąg do skrzynki odbiorczej. Plik pozostaje w Paperless.
+      search: Szukaj
+      search_placeholder: Szukaj w Paperless
+      title: Dodaj z Paperless
+      unsupported: To nie jest PDF, CSV ani XLSX

@@ -1,0 +1,50 @@
+---
+tr:
+  activerecord:
+    attributes:
+      paperless_connection:
+        token: API token
+        url: Paperless adresi
+    errors:
+      models:
+        paperless_connection:
+          attributes:
+            base:
+              missing_permissions: 'Sure''un Paperless kullanıcısının önce şu izinlere
+                ihtiyacı var: %{permissions}.'
+            token:
+              blank: bu adrese bağlanmak için gereklidir
+            url:
+              different_server: bağlı ekstrelerinizin bulunduğu Paperless sunucusundan
+                farklı bir Paperless sunucusu
+              invalid: düz bir web adresi olmalıdır, örneğin https://paperless.example.com
+  paperless:
+    errors:
+      bad_request: Paperless bu isteği anlayamadı.
+      blocked_address: Sure'un bu Paperless adresine bağlanmasına izin verilmiyor.
+      different_file: Paperless'taki belge, bu ekstrenin dosyasıyla aynı dosya değil.
+      file_too_large: Bu dosya, Sure'un veya Paperless'ın önündeki sunucunun boyut
+        sınırını aşıyor.
+      forbidden: Sure'un Paperless kullanıcısının buna izni yok.
+      login_page: Paperless, veri yerine bir yönlendirme veya web sayfasıyla yanıt
+        verdi. Sunucunuz gerektiriyorsa adresin https ile başladığını ve bir giriş
+        sayfasının API isteklerini engellemediğini kontrol edin.
+      not_connected: Paperless bağlı değil.
+      not_found: Bu belge artık Paperless'ta değil ya da Sure artık göremiyor.
+      outcome_unknown: Dosya gönderilirken bağlantı koptu, bu yüzden dosya Paperless'ta
+        olabilir ya da olmayabilir.
+      rejected: Paperless bunu tek bir belge olarak kaydetmedi.
+      tag_not_found: Yüklemeler için etiket artık Paperless'ta değil. Ekstre Kasası'nda
+        yeniden ayarlayın.
+      timed_out: Paperless bunu 30 dakika içinde kaydetmeyi tamamlayamadı.
+      unauthorized: Paperless API token'ını kabul etmedi.
+      unavailable: Paperless'a ulaşılamadı.
+      unsupported_version: Bu Paperless sürümü API sürüm 10'u sunmuyor. Sure, Paperless-ngx
+        3.0 veya daha yeni bir sürüm gerektirir.
+    permissions:
+      add_document: Belge ekleme
+      add_tag: Etiket ekleme
+      delete_document: Belge silme
+      view_paperlesstask: Görevleri görüntüleme
+      view_tag: Etiketleri görüntüleme
+      view_uisettings: Arayüz ayarlarını görüntüleme

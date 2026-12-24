@@ -30,9 +30,30 @@ it:
         other: "%{count} estratti conto caricati."
     destroy:
       failure: Impossibile eliminare l'estratto conto.
+      paperless_failure: L'estratto conto è stato conservato perché il suo documento non
+        è stato eliminato da Paperless. %{error}
+      still_uploading: Il file di questo estratto conto è ancora in caricamento su Paperless.
+        Riprova tra poco.
       success: Estratto conto eliminato.
+    file_status:
+      missing: Mancante
+      missing_hint: Sure non riesce più a trovare questo file. I dati dell'estratto conto
+        vengono conservati.
+      unavailable: Non disponibile
+      unavailable_hint: In questo momento Sure non riesce a raggiungere il Paperless della
+        famiglia.
+      upload_failed: Non in Paperless
+      upload_failed_hint: Il salvataggio di questo file in Paperless non è riuscito, quindi
+        è ancora in Sure.
+      uploading: Caricamento
+      uploading_hint: Paperless sta archiviando questo documento. Sure conserva il file
+        fino al termine.
+      waiting: In attesa di Paperless
+      waiting_hint: Paperless non è raggiungibile, quindi questo file è ancora in Sure.
+        Sure riprova automaticamente.
     form:
       account_upload: Carica estratto conto
+      add_from_paperless: Aggiungi da Paperless
       files_hint: PDF, CSV o XLSX. Max %{max_size}MB per file.
       files_label: File estratti conto
       inbox_upload: Carica
@@ -66,6 +87,8 @@ it:
       unavailable: Non verificato
     reject:
       success: Corrispondenza estratto conto rifiutata.
+    retry_upload:
+      success: Nuovo tentativo di salvare questo file in Paperless.
     show:
       account_label: Conto
       account_last4_hint: Ultime quattro cifre del conto
@@ -73,6 +96,10 @@ it:
       closing_balance: Saldo di chiusura
       currency: Valuta
       delete: Elimina
+      delete_with_document: Elimina estratto conto e documento
+      delete_with_document_body: Questo elimina l'estratto conto da Sure e sposta il suo
+        documento nel cestino di Paperless.
+      delete_with_document_title: Eliminare estratto conto e documento?
       difference: Differenza
       download: Scarica
       institution_name_hint: Suggerimento istituzione
@@ -88,6 +115,7 @@ it:
       reconciliation_title: Riconciliazione
       reconciliation_unavailable: Aggiungi un periodo e il saldo iniziale o finale dell'estratto, poi assicurati che Sure abbia la cronologia saldi per quelle date.
       reject: Rifiuta
+      retry_upload: Riprova
       save: Salva estratto conto
       statement_amount: Estratto conto
       suggested_account: Il conto suggerito è %{account} (confidenza %{confidence}).

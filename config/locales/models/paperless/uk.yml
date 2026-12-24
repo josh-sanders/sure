@@ -1,0 +1,50 @@
+---
+uk:
+  activerecord:
+    attributes:
+      paperless_connection:
+        token: API-токен
+        url: Адреса Paperless
+    errors:
+      models:
+        paperless_connection:
+          attributes:
+            base:
+              missing_permissions: 'Користувачу Paperless для Sure спочатку потрібні
+                такі дозволи: %{permissions}.'
+            token:
+              blank: потрібен, щоб під'єднатися до цієї адреси
+            url:
+              different_server: це інший сервер Paperless, не той, де зберігаються
+                ваші прив'язані виписки
+              invalid: має бути звичайною веб-адресою, наприклад https://paperless.example.com
+  paperless:
+    errors:
+      bad_request: Paperless не зміг обробити цей запит.
+      blocked_address: Sure не може під'єднатися до цієї адреси Paperless.
+      different_file: Документ у Paperless — не той самий файл, що і ця виписка.
+      file_too_large: Файл перевищує ліміт розміру Sure або сервера перед Paperless.
+      forbidden: У користувача Paperless для Sure немає на це дозволу.
+      login_page: Paperless відповів перенаправленням або веб-сторінкою замість даних.
+        Перевірте, чи адреса починається з https, якщо цього вимагає сервер, і чи
+        жодна сторінка входу не блокує запити до API.
+      not_connected: Paperless не під'єднано.
+      not_found: Цього документа більше немає в Paperless, або Sure більше не бачить
+        його.
+      outcome_unknown: З'єднання перервалося під час надсилання файлу, тож він може
+        бути в Paperless, а може й не бути.
+      rejected: Paperless не зберіг це як один документ.
+      tag_not_found: Тегу для надсилань більше немає в Paperless. Задайте його знову в розділі
+        «Сховище виписок».
+      timed_out: Paperless не завершив збереження протягом 30 хвилин.
+      unauthorized: Paperless не прийняв API-токен.
+      unavailable: Не вдалося зв'язатися з Paperless.
+      unsupported_version: Ця версія Paperless не підтримує версію 10 API. Sure потрібен
+        Paperless-ngx 3.0 або новіший.
+    permissions:
+      add_document: Додавання документів
+      add_tag: Додавання тегів
+      delete_document: Видалення документів
+      view_paperlesstask: Перегляд завдань
+      view_tag: Перегляд тегів
+      view_uisettings: Перегляд налаштувань інтерфейсу

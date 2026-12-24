@@ -30,9 +30,29 @@ id:
         other: "%{count} rekening koran diunggah."
     destroy:
       failure: Rekening koran tidak dapat dihapus.
+      paperless_failure: Rekening koran dipertahankan, karena dokumennya tidak dapat dihapus
+        dari Paperless. %{error}
+      still_uploading: Berkas rekening koran ini masih diunggah ke Paperless. Coba lagi
+        sebentar lagi.
       success: Rekening koran dihapus.
+    file_status:
+      missing: Hilang
+      missing_hint: Sure tidak lagi dapat menemukan berkas ini. Detail rekening koran
+        tetap disimpan.
+      unavailable: Tidak tersedia
+      unavailable_hint: Sure saat ini tidak dapat menjangkau Paperless keluarga Anda.
+      upload_failed: Tidak ada di Paperless
+      upload_failed_hint: Gagal menyimpan berkas ini ke Paperless, sehingga berkas masih
+        ada di Sure.
+      uploading: Mengunggah
+      uploading_hint: Paperless sedang mengarsipkan dokumen ini. Sure menyimpan berkas
+        hingga proses selesai.
+      waiting: Menunggu Paperless
+      waiting_hint: Paperless tidak dapat dijangkau, sehingga berkas ini masih ada di
+        Sure. Sure terus mencoba sendiri.
     form:
       account_upload: Unggah rekening koran
+      add_from_paperless: Tambah dari Paperless
       files_hint: PDF, CSV, atau XLSX. Maks %{max_size}MB per berkas.
       files_label: Berkas rekening koran
       inbox_upload: Unggah
@@ -66,6 +86,8 @@ id:
       unavailable: Belum diperiksa
     reject:
       success: Saran pencocokan rekening koran ditolak.
+    retry_upload:
+      success: Mencoba lagi menyimpan berkas ini ke Paperless.
     show:
       account_label: Rekening
       account_last4_hint: 4 digit terakhir rekening
@@ -73,6 +95,10 @@ id:
       closing_balance: Saldo akhir
       currency: Mata uang
       delete: Hapus
+      delete_with_document: Hapus rekening koran dan dokumen
+      delete_with_document_body: Ini menghapus rekening koran dari Sure dan memindahkan
+        dokumennya ke tempat sampah di Paperless.
+      delete_with_document_title: Hapus rekening koran dan dokumen?
       difference: Selisih
       download: Unduh
       institution_name_hint: Petunjuk institusi
@@ -88,6 +114,7 @@ id:
       reconciliation_title: Rekonsiliasi
       reconciliation_unavailable: Tambahkan periode rekening koran serta saldo awal atau saldo akhir, lalu pastikan Sure memiliki riwayat saldo untuk tanggal-tanggal tersebut.
       reject: Tolak
+      retry_upload: Coba lagi
       save: Simpan rekening koran
       statement_amount: Rekening koran
       suggested_account: "Saran rekening adalah %{account} (keyakinan %{confidence})."

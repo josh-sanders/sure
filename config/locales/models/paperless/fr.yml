@@ -1,0 +1,51 @@
+---
+fr:
+  activerecord:
+    attributes:
+      paperless_connection:
+        token: Jeton API
+        url: Adresse Paperless
+    errors:
+      models:
+        paperless_connection:
+          attributes:
+            base:
+              missing_permissions: 'L''utilisateur Paperless de Sure a d''abord besoin
+                de ces autorisations : %{permissions}.'
+            token:
+              blank: est requis pour se connecter à cette adresse
+            url:
+              different_server: est un autre serveur Paperless que celui qui contient
+                vos relevés liés
+              invalid: doit être une adresse web simple, par exemple https://paperless.example.com
+  paperless:
+    errors:
+      bad_request: Paperless n'a pas pu comprendre cette requête.
+      blocked_address: Sure n'est pas autorisé à se connecter à cette adresse Paperless.
+      different_file: Le document dans Paperless n'est pas le même fichier que celui
+        de ce relevé.
+      file_too_large: Ce fichier dépasse la limite de taille de Sure, ou celle du
+        serveur placé devant Paperless.
+      forbidden: L'utilisateur Paperless de Sure n'a pas l'autorisation pour cela.
+      login_page: Paperless a répondu par une redirection ou une page web au lieu
+        de données. Vérifiez que l'adresse commence par https si votre serveur l'exige,
+        et qu'aucune page de connexion ne bloque les requêtes API.
+      not_connected: Paperless n'est pas connecté.
+      not_found: Ce document n'est plus dans Paperless, ou Sure ne peut plus le voir.
+      outcome_unknown: 'La connexion a été interrompue pendant l''envoi du fichier
+        : il peut ou non se trouver dans Paperless.'
+      rejected: Paperless n'a pas enregistré le fichier comme un seul document.
+      tag_not_found: L'étiquette des envois n'est plus dans Paperless. Définissez-la à nouveau
+        dans le Coffre-fort de relevés.
+      timed_out: Paperless n'a pas fini d'enregistrer le fichier dans les 30 minutes.
+      unauthorized: Paperless n'a pas accepté le jeton API.
+      unavailable: Paperless est injoignable.
+      unsupported_version: Cette version de Paperless ne propose pas la version 10
+        de l'API. Sure nécessite Paperless-ngx 3.0 ou ultérieur.
+    permissions:
+      add_document: Ajouter des documents
+      add_tag: Ajouter des étiquettes
+      delete_document: Supprimer des documents
+      view_paperlesstask: Voir les tâches
+      view_tag: Voir les étiquettes
+      view_uisettings: Voir les paramètres de l'interface

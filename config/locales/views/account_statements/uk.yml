@@ -34,9 +34,26 @@ uk:
         other: "%{count} виписок завантажено."
     destroy:
       failure: "Не вдалося видалити виписку."
+      paperless_failure: Виписку збережено, бо її документ не вдалося видалити з Paperless.
+        %{error}
+      still_uploading: Файл цієї виписки ще надсилається до Paperless. Спробуйте за мить.
       success: "Виписку видалено."
+    file_status:
+      missing: Відсутній
+      missing_hint: Sure більше не може знайти цей файл. Дані виписки збережено.
+      unavailable: Недоступно
+      unavailable_hint: Sure зараз не може зв'язатися з Paperless сім'ї.
+      upload_failed: Немає в Paperless
+      upload_failed_hint: Не вдалося зберегти цей файл у Paperless, тому він залишається
+        в Sure.
+      uploading: Надсилання
+      uploading_hint: Paperless зберігає цей документ. Sure тримає файл, доки це не завершиться.
+      waiting: Очікування Paperless
+      waiting_hint: Не вдається зв'язатися з Paperless, тому файл залишається в Sure.
+        Sure продовжуватиме спроби самостійно.
     form:
       account_upload: "Завантажити виписку"
+      add_from_paperless: Додати з Paperless
       files_hint: "PDF, CSV або XLSX. Максимум %{max_size}MB на файл."
       files_label: "Файли виписок"
       inbox_upload: "Завантажити"
@@ -70,6 +87,8 @@ uk:
       unavailable: "Не перевірено"
     reject:
       success: "Збіг виписки відхилено."
+    retry_upload:
+      success: Повторна спроба зберегти цей файл у Paperless.
     show:
       account_label: "Рахунок"
       account_last4_hint: "Останні чотири цифри рахунку"
@@ -77,6 +96,10 @@ uk:
       closing_balance: "Кінцевий баланс"
       currency: "Валюта"
       delete: "Видалити"
+      delete_with_document: Видалити виписку і документ
+      delete_with_document_body: Виписку буде видалено з Sure, а її документ переміщено
+        у смітник Paperless.
+      delete_with_document_title: Видалити виписку і документ?
       difference: "Різниця"
       download: "Завантажити"
       institution_name_hint: "Підказка щодо назви установи"
@@ -92,6 +115,7 @@ uk:
       reconciliation_title: "Звірка"
       reconciliation_unavailable: "Додайте період виписки та початковий або кінцевий баланс, а потім переконайтеся, що Sure має історію балансу за ці дати."
       reject: "Відхилити"
+      retry_upload: Повторити
       save: "Зберегти виписку"
       statement_amount: "Виписка"
       suggested_account: "Запропонований рахунок: %{account} (%{confidence} впевненості)."

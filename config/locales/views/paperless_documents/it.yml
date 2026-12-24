@@ -1,0 +1,19 @@
+---
+it:
+  paperless_documents:
+    create:
+      invalid_file: Possono essere aggiunti come estratti conto solo file PDF, CSV
+        e XLSX entro il limite di dimensione.
+      success: Estratto conto aggiunto da Paperless.
+    index:
+      add: Aggiungi
+      add_document: Aggiungi %{title}
+      added: Aggiunto
+      empty: Nessun documento trovato.
+      for_account: Aggiunge un estratto conto a %{account}. Il file resta in Paperless.
+      for_inbox: Aggiunge un estratto conto alla posta in arrivo. Il file resta in
+        Paperless.
+      search: Cerca
+      search_placeholder: Cerca in Paperless
+      title: Aggiungi da Paperless
+      unsupported: Non è un PDF, CSV o XLSX

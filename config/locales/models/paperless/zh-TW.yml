@@ -1,0 +1,44 @@
+---
+zh-TW:
+  activerecord:
+    attributes:
+      paperless_connection:
+        token: API 權杖
+        url: Paperless 位址
+    errors:
+      models:
+        paperless_connection:
+          attributes:
+            base:
+              missing_permissions: Sure 的 Paperless 使用者需要先具備這些權限：%{permissions}。
+            token:
+              blank: 是連線到此位址所必需的
+            url:
+              different_server: 是與存放您已連結對帳單的伺服器不同的 Paperless 伺服器
+              invalid: 必須是一般網址，例如 https://paperless.example.com
+  paperless:
+    errors:
+      bad_request: Paperless 無法理解這個要求。
+      blocked_address: Sure 無權連線到這個 Paperless 位址。
+      different_file: Paperless 中的文件與這份對帳單的檔案不是同一個檔案。
+      file_too_large: 這個檔案超過 Sure 或 Paperless 前方伺服器的大小上限。
+      forbidden: Sure 的 Paperless 使用者沒有執行這項操作的權限。
+      login_page: Paperless 回傳的是重新導向或網頁，而不是資料。如果您的伺服器需要，請確認位址以 https 開頭，並確認沒有登入頁面擋住
+        API 要求。
+      not_connected: Paperless 尚未連線。
+      not_found: 這份文件已不在 Paperless 中，或 Sure 已無法存取它。
+      outcome_unknown: 檔案傳送途中連線中斷，因此它可能已在 Paperless 中，也可能沒有。
+      rejected: Paperless 未將其歸檔為一份文件。
+      tag_not_found: 上傳標籤已不在 Paperless 中。請在「對帳單管理」中重新設定。
+      timed_out: Paperless 未能在 30 分鐘內完成歸檔。
+      unauthorized: Paperless 不接受這個 API 權杖。
+      unavailable: 無法連線到 Paperless。
+      unsupported_version: 這個 Paperless 版本不支援 API 第 10 版。Sure 需要 Paperless-ngx 3.0
+        或更新版本。
+    permissions:
+      add_document: 新增文件
+      add_tag: 新增標籤
+      delete_document: 刪除文件
+      view_paperlesstask: 檢視工作
+      view_tag: 檢視標籤
+      view_uisettings: 檢視 UI 設定

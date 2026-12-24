@@ -1,0 +1,18 @@
+---
+ru:
+  paperless_documents:
+    create:
+      invalid_file: В качестве выписок можно добавлять только файлы PDF, CSV и XLSX
+        в пределах ограничения по размеру.
+      success: Выписка добавлена из Paperless.
+    index:
+      add: Добавить
+      add_document: 'Добавить: %{title}'
+      added: Добавлено
+      empty: Документы не найдены.
+      for_account: Добавит выписку в счёт «%{account}». Файл останется в Paperless.
+      for_inbox: Добавит выписку во входящие. Файл останется в Paperless.
+      search: Поиск
+      search_placeholder: Поиск в Paperless
+      title: Добавить из Paperless
+      unsupported: Не PDF, CSV или XLSX

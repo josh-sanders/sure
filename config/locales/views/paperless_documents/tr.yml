@@ -1,0 +1,18 @@
+---
+tr:
+  paperless_documents:
+    create:
+      invalid_file: Yalnızca boyut sınırının altındaki PDF, CSV ve XLSX dosyaları
+        ekstre olarak eklenebilir.
+      success: Ekstre Paperless'tan eklendi.
+    index:
+      add: Ekle
+      add_document: "%{title} ekle"
+      added: Eklendi
+      empty: Belge bulunamadı.
+      for_account: "%{account} hesabına bir ekstre ekler. Dosya Paperless'ta kalır."
+      for_inbox: Gelen kutusuna bir ekstre ekler. Dosya Paperless'ta kalır.
+      search: Ara
+      search_placeholder: Paperless'ta ara
+      title: Paperless'tan ekle
+      unsupported: PDF, CSV veya XLSX değil

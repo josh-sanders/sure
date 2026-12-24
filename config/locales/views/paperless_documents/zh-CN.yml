@@ -1,0 +1,17 @@
+---
+zh-CN:
+  paperless_documents:
+    create:
+      invalid_file: 只有不超过大小限制的 PDF、CSV 和 XLSX 文件可以添加为对账单。
+      success: 已从 Paperless 添加对账单。
+    index:
+      add: 添加
+      add_document: 添加 %{title}
+      added: 已添加
+      empty: 未找到文档。
+      for_account: 将对账单添加到 %{account}。文件保留在 Paperless 中。
+      for_inbox: 将对账单添加到收件箱。文件保留在 Paperless 中。
+      search: 搜索
+      search_placeholder: 在 Paperless 中搜索
+      title: 从 Paperless 添加
+      unsupported: 不是 PDF、CSV 或 XLSX
