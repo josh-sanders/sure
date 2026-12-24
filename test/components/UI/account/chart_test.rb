@@ -2,6 +2,7 @@ require "test_helper"
 
 class UI::Account::ChartTest < ViewComponent::TestCase
   include BalanceTestHelper
+  include EntriesTestHelper
   include PortfolioFlowTestHelper
 
   setup do
@@ -779,6 +780,47 @@ class UI::Account::ChartTest < ViewComponent::TestCase
     links[:presets].each do |q|
       assert_equal({ "start_date" => 30.days.ago.to_date.iso8601, "end_date" => Date.current.iso8601 }, q)
     end
+  end
+
+  test "all_time is not cut short for an account outside the viewer's finances" do
+    account_shares(:depository_shared_with_member).update!(include_in_finances: false)
+    account = accounts(:depository)
+    account.stubs(:history_start_date).returns(3.years.ago.to_date)
+    Current.stubs(:user).returns(users(:family_member))
+
+    period = Period.new(key: "all_time", start_date: 40.days.ago.to_date, end_date: Date.current)
+    component = UI::Account::Chart.new(account: account, period: period)
+
+    assert_equal 3.years.ago.to_date, component.period.start_date
+  end
+
+  test "all_time starts at the own history of an account left out of reports" do
+    @account.update!(exclude_from_reports: true)
+    @account.stubs(:history_start_date).returns(3.years.ago.to_date)
+
+    period = Period.new(key: "all_time", start_date: 40.days.ago.to_date, end_date: Date.current)
+
+    assert_equal 3.years.ago.to_date, UI::Account::Chart.new(account: @account, period: period).period.start_date
+  end
+
+  test "all_time reads the account's entries when a linked account outside finances has no history start" do
+    @account.update!(exclude_from_reports: true)
+    @account.stubs(:history_start_date).returns(nil)
+    @account.entries.destroy_all
+    @account.balances.destroy_all
+    create_transaction(account: @account, date: 3.years.ago.to_date)
+
+    period = Period.new(key: "all_time", start_date: 40.days.ago.to_date, end_date: Date.current)
+
+    assert_equal 3.years.ago.to_date, UI::Account::Chart.new(account: @account, period: period).period.start_date
+  end
+
+  test "all_time keeps the period's start for a counted account with older history" do
+    @account.stubs(:history_start_date).returns(3.years.ago.to_date)
+
+    period = Period.new(key: "all_time", start_date: 40.days.ago.to_date, end_date: Date.current)
+
+    assert_equal 40.days.ago.to_date, UI::Account::Chart.new(account: @account, period: period).period.start_date
   end
 
   private

@@ -869,7 +869,7 @@ class InvestmentStatement
     end
 
     def all_time_totals
-      @all_time_totals ||= totals(period: Period.all_time)
+      @all_time_totals ||= totals(period: Period.all_time(user: user))
     end
 
     PeriodTotals = Data.define(:contributions, :withdrawals, :buys, :sells, :dividends, :interest, :trades_count, :currency) do

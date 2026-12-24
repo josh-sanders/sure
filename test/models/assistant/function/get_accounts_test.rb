@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Assistant::Function::GetAccountsTest < ActiveSupport::TestCase
+  include EntriesTestHelper
+
   setup do
     @user = users(:family_admin)
     @family = @user.family
@@ -250,4 +252,50 @@ class Assistant::Function::GetAccountsTest < ActiveSupport::TestCase
     assert_not terms.key?(:term_months)
     assert_not terms.key?(:monthly_payment)
   end
+
+  test "all_time series does not start from accounts the user cannot see" do
+    member, _, own = member_with_hidden_history
+    # A valuation older than any activity, so the period start decides where the series begins.
+    create_valuation(account: own, date: 5.years.ago.to_date)
+    Current.stubs(:user).returns(member)
+
+    assert_equal 10.days.ago.to_date - 1.month, all_time_series_start(member, own)
+  end
+
+  test "all_time series is the user's own without a current user, as in chat jobs" do
+    member, _, own = member_with_hidden_history
+    create_valuation(account: own, date: 5.years.ago.to_date)
+
+    assert_equal 10.days.ago.to_date - 1.month, all_time_series_start(member, own)
+  end
+
+  test "all_time series is not cut short for an account outside the user's finances" do
+    member, hidden, = member_with_hidden_history
+    hidden.account_shares.create!(user: member, permission: "read_only", include_in_finances: false)
+
+    assert_equal hidden.start_date, all_time_series_start(member, hidden)
+  end
+
+  private
+    def all_time_series_start(user, account)
+      result = Assistant::Function::GetAccounts.new(user).call({ "include_balance_series" => true, "series_period" => "all_time" })
+
+      result[:accounts].find { |payload| payload[:id] == account.id }.dig(:historical_balances, :start_date)
+    end
+
+    # A member of families(:empty) with one account of their own (first
+    # transaction 10 days ago), beside an admin account they can't see
+    # (transaction 3 years ago).
+    def member_with_hidden_history
+      admin = users(:empty)
+      family = admin.family
+      member = family.users.create!(email: "all-time-member@example.com", password: user_password_test, role: "member")
+      hidden = family.accounts.create!(owner: admin, name: "Private", balance: 0, currency: "USD", accountable: Depository.new)
+      own = family.accounts.create!(owner: member, name: "Mine", balance: 0, currency: "USD", accountable: Depository.new)
+      hidden.account_shares.where(user: member).destroy_all
+      create_transaction(account: hidden, date: 3.years.ago.to_date)
+      create_transaction(account: own, date: 10.days.ago.to_date)
+
+      [ member, hidden, own ]
+    end
 end

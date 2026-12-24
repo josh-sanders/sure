@@ -191,7 +191,10 @@ class Assistant::Function::GetAccounts < Assistant::Function
     end
 
     def historical_balances(account, period)
-      effective_start = [ account.start_date, period.start_date ].max
+      # "all_time" spans the accounts in the user's finances, so an account
+      # outside them starts at its own history instead, or it could be cut short.
+      own_history = period.key == "all_time" && !counted_account_ids.include?(account.id)
+      effective_start = own_history ? account.start_date : [ account.start_date, period.start_date ].max
       # An account whose start date lies beyond the period (start_date derives
       # from the first entry, which can be future-dated) simply has no series;
       # it must not fail the whole accounts listing.
@@ -203,9 +206,13 @@ class Assistant::Function::GetAccounts < Assistant::Function
       to_ai_time_series(balance_series)
     end
 
+    def counted_account_ids
+      @counted_account_ids ||= BalanceSheet::HistoricalAccountScope.new(family, user: user).account_ids.to_set
+    end
+
     def series_period(params)
       key = params["series_period"].to_s
 
-      Period.valid_key?(key) ? Period.from_key(key) : Period.from_key("last_365_days")
+      Period.valid_key?(key) ? Period.from_key(key, user: user) : Period.from_key("last_365_days")
     end
 end

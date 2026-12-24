@@ -176,12 +176,7 @@ class UI::Account::Chart < ApplicationComponent
   def period
     @effective_period ||= begin
       p = @period || Period.last_30_days
-      acc_start = account.history_start_date if p.key == "all_time"
-      if acc_start.present? && acc_start > p.start_date
-        Period.new(key: "all_time", start_date: acc_start, end_date: p.end_date)
-      else
-        p
-      end
+      p.key == "all_time" ? account_all_time_period(p) : p
     end
   end
 
@@ -402,6 +397,21 @@ class UI::Account::Chart < ApplicationComponent
   end
 
   private
+    # "All" starts no earlier than this account's history. The period's own
+    # start spans the accounts in the viewer's finances, so an account outside
+    # them starts at its own history instead, or it could be cut short.
+    def account_all_time_period(period)
+      counted = BalanceSheet::HistoricalAccountScope.new(account.family, user: Current.user).include?(account)
+      start_date = account.history_start_date
+      # A linked investment account has none when there is nothing to trim.
+      start_date ||= [ account.entries.minimum(:date), account.balances.minimum(:date) ].compact.min unless counted
+
+      return period if start_date.nil? || start_date > period.end_date
+      return period if counted && start_date <= period.start_date
+
+      Period.new(key: "all_time", start_date: start_date, end_date: period.end_date)
+    end
+
     def build_net_contributions_comparison
       values_by_date = series.values.index_by(&:date)
 

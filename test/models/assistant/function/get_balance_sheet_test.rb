@@ -2,6 +2,7 @@ require "test_helper"
 
 class Assistant::Function::GetBalanceSheetTest < ActiveSupport::TestCase
   include BalanceTestHelper
+  include EntriesTestHelper
 
   setup do
     @user = users(:family_admin)
@@ -149,7 +150,85 @@ class Assistant::Function::GetBalanceSheetTest < ActiveSupport::TestCase
     end
   end
 
+  test "oldest date and default history ignore accounts the member cannot access" do
+    member, hidden_account, own_account = member_with_hidden_older_entry
+
+    result = Assistant::Function::GetBalanceSheet.new(member).call
+
+    assert_equal 10.days.ago.to_date, result[:oldest_account_start_date]
+    assert_equal 10.days.ago.to_date, result[:net_worth][:monthly_history][:start_date]
+  end
+
+  test "all_time history starts from the member's own accounts" do
+    member, = member_with_hidden_older_entry
+
+    result = Assistant::Function::GetBalanceSheet.new(member).call("period" => "all_time")
+
+    assert_equal 10.days.ago.to_date - 1.month, result[:net_worth][:monthly_history][:start_date]
+  end
+
+  test "oldest date ignores accounts the member keeps out of their finances or reports" do
+    member, hidden_account, own_account = member_with_hidden_older_entry
+    share = hidden_account.account_shares.create!(user: member, permission: "read_only", include_in_finances: false)
+    fn = Assistant::Function::GetBalanceSheet.new(member)
+
+    assert_equal 10.days.ago.to_date, fn.call[:oldest_account_start_date]
+
+    share.update!(include_in_finances: true)
+    assert_equal 3.years.ago.to_date, fn.call[:oldest_account_start_date]
+
+    hidden_account.update!(exclude_from_reports: true)
+    assert_equal 10.days.ago.to_date, fn.call[:oldest_account_start_date]
+  end
+
+  test "oldest date includes a disabled account still counted in history" do
+    member, _, own_account = member_with_hidden_older_entry
+    own_account.disable!
+
+    assert_equal 10.days.ago.to_date, Assistant::Function::GetBalanceSheet.new(member).call[:oldest_account_start_date]
+  end
+
+  test "a member with no accounts gets today and an empty history" do
+    member, _, own_account = member_with_hidden_older_entry
+    own_account.destroy!
+
+    result = Assistant::Function::GetBalanceSheet.new(member).call
+
+    assert_equal Date.current, result[:oldest_account_start_date]
+    assert_equal [], result[:net_worth][:monthly_history]
+  end
+
+  test "a member with only a future-dated entry gets today and an empty history" do
+    member, _, own_account = member_with_hidden_older_entry
+    own_account.entries.update_all(date: 5.days.from_now.to_date)
+
+    result = Assistant::Function::GetBalanceSheet.new(member).call
+
+    assert_equal Date.current, result[:oldest_account_start_date]
+    assert_equal [], result[:net_worth][:monthly_history]
+  end
+
   private
+    def member_with_hidden_older_entry
+      admin = users(:empty)
+      family = admin.family
+      member = family.users.create!(
+        email: "oldest-date-member@example.com", password: user_password_test, role: "member"
+      )
+
+      hidden_account = family.accounts.create!(
+        owner: admin, name: "Private", balance: 0, currency: "USD", accountable: Depository.new
+      )
+      own_account = family.accounts.create!(
+        owner: member, name: "Mine", balance: 0, currency: "USD", accountable: Depository.new
+      )
+      hidden_account.account_shares.where(user: member).destroy_all
+      create_transaction(account: hidden_account, date: 3.years.ago.to_date)
+      create_transaction(account: own_account, date: 10.days.ago.to_date)
+
+      [ member, hidden_account, own_account ]
+    end
+
     def captured_history_account_ids(user)
       calls = []
       series = stub(start_date: 30.days.ago.to_date, end_date: Date.current, interval: "1 day", values: [])

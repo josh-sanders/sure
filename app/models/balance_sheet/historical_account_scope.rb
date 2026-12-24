@@ -22,6 +22,10 @@ class BalanceSheet::HistoricalAccountScope
     relation.pluck(:id)
   end
 
+  def include?(account)
+    relation.exists?(account.id)
+  end
+
   def relation
     scope = family.accounts.historical.included_in_reports
     user.present? ? scope.included_in_finances_for(user) : scope

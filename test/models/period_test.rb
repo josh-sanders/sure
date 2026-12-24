@@ -1,6 +1,8 @@
 require "test_helper"
 
 class PeriodTest < ActiveSupport::TestCase
+  include EntriesTestHelper
+
   test "raises validation error when start_date or end_date is missing" do
     error = assert_raises(ActiveModel::ValidationError) do
       Period.new(start_date: nil, end_date: nil)
@@ -96,15 +98,34 @@ class PeriodTest < ActiveSupport::TestCase
     assert_equal "All", period.label_short
   end
 
-  test "all_time period uses family's earliest activity date, starting one month before" do
-    # Mock Current.family to return a family with earliest_activity_date
-    mock_family = mock("family")
-    mock_family.expects(:earliest_activity_date).returns(2.years.ago.to_date)
-    Current.expects(:family).at_least_once.returns(mock_family)
+  test "all_time period starts one month before the user's earliest activity" do
+    member, = member_with_hidden_history
+    Current.stubs(:user).returns(member)
 
     period = Period.from_key("all_time")
-    assert_equal 2.years.ago.to_date - 1.month, period.start_date
+
+    assert_equal 10.days.ago.to_date - 1.month, period.start_date
     assert_equal Date.current, period.end_date
+  end
+
+  test "all_time period can be asked for a user when there is no current one" do
+    member, = member_with_hidden_history
+
+    assert_equal 10.days.ago.to_date - 1.month, Period.all_time(user: member).start_date
+    assert_equal 10.days.ago.to_date - 1.month, Period.from_key("all_time", user: member).start_date
+  end
+
+  test "all_time period counts the accounts in the user's finances and reports" do
+    member, hidden, = member_with_hidden_history
+    share = hidden.account_shares.create!(user: member, permission: "read_only", include_in_finances: false)
+
+    assert_equal 10.days.ago.to_date - 1.month, Period.all_time(user: member).start_date
+
+    share.update!(include_in_finances: true)
+    assert_equal 3.years.ago.to_date - 1.month, Period.all_time(user: member).start_date
+
+    hidden.update!(exclude_from_reports: true)
+    assert_equal 10.days.ago.to_date - 1.month, Period.all_time(user: member).start_date
   end
 
   test "current_month_for preserves the current_month key for custom-month families" do
@@ -130,8 +151,8 @@ class PeriodTest < ActiveSupport::TestCase
     assert_equal "last_month", period.key
   end
 
-  test "all_time period uses fallback when no family or entries exist" do
-    Current.expects(:family).returns(nil)
+  test "all_time period uses fallback when there is no user" do
+    member_with_hidden_history
 
     period = Period.from_key("all_time")
     assert_equal 5.years.ago.to_date, period.start_date
@@ -142,11 +163,11 @@ class PeriodTest < ActiveSupport::TestCase
     # A family whose first Transaction is today still anchors to real activity
     # (one month back), not to the 5-year fallback (#4007).
     family = families(:empty)
-    account = family.accounts.create!(name: "Checking", balance: 0, currency: "USD", accountable: Depository.new)
+    account = family.accounts.create!(owner: users(:empty), name: "Checking", balance: 0, currency: "USD", accountable: Depository.new)
     account.entries.create!(date: Date.current, name: "First transaction",
                             amount: -50, currency: "USD", entryable: Transaction.new)
 
-    Current.stubs(:family).returns(family)
+    Current.stubs(:user).returns(users(:empty))
     period = Period.from_key("all_time")
 
     assert_equal Date.current - 1.month, period.start_date
@@ -155,14 +176,14 @@ class PeriodTest < ActiveSupport::TestCase
 
   test "all_time period ignores old valuations, starting one month before first transaction" do
     family = families(:empty)
-    account = family.accounts.create!(name: "Checking", balance: 0, currency: "USD", accountable: Depository.new)
+    account = family.accounts.create!(owner: users(:empty), name: "Checking", balance: 0, currency: "USD", accountable: Depository.new)
     account.entries.create!(date: Date.new(2000, 1, 15), name: "Old valuation",
                             amount: 5000, currency: "USD", entryable: Valuation.new)
     first_transaction_date = Date.new(2025, 3, 10)
     account.entries.create!(date: first_transaction_date, name: "Groceries",
                             amount: -50, currency: "USD", entryable: Transaction.new)
 
-    Current.stubs(:family).returns(family)
+    Current.stubs(:user).returns(users(:empty))
     period = Period.from_key("all_time")
 
     assert_equal first_transaction_date - 1.month, period.start_date
@@ -173,12 +194,12 @@ class PeriodTest < ActiveSupport::TestCase
     # A family with only Valuations (no Transaction/Trade) keeps today's
     # behaviour: the range starts exactly at the oldest entry date (#4007).
     family = families(:empty)
-    account = family.accounts.create!(name: "House", balance: 0, currency: "USD", accountable: Depository.new)
+    account = family.accounts.create!(owner: users(:empty), name: "House", balance: 0, currency: "USD", accountable: Depository.new)
     valuation_date = Date.new(2000, 1, 15)
     account.entries.create!(date: valuation_date, name: "Old valuation",
                             amount: 5000, currency: "USD", entryable: Valuation.new)
 
-    Current.stubs(:family).returns(family)
+    Current.stubs(:user).returns(users(:empty))
     period = Period.from_key("all_time")
 
     assert_equal valuation_date, period.start_date
@@ -186,10 +207,27 @@ class PeriodTest < ActiveSupport::TestCase
   end
 
   test "key options list every preset without evaluating its date range" do
-    Current.stubs(:family).returns(families(:dylan_family))
+    Current.stubs(:user).returns(users(:family_admin))
     Family.any_instance.expects(:earliest_activity_date).never
 
     assert_equal Period::PERIODS.keys, Period.key_options.map(&:first)
     assert_equal "All", Period.key_options.to_h.fetch("all_time")
   end
+
+  private
+    # A member of families(:empty) with one account of their own (first
+    # transaction 10 days ago), beside an admin account they can't see
+    # (transaction 3 years ago).
+    def member_with_hidden_history
+      admin = users(:empty)
+      family = admin.family
+      member = family.users.create!(email: "all-time-member@example.com", password: user_password_test, role: "member")
+      hidden = family.accounts.create!(owner: admin, name: "Private", balance: 0, currency: "USD", accountable: Depository.new)
+      own = family.accounts.create!(owner: member, name: "Mine", balance: 0, currency: "USD", accountable: Depository.new)
+      hidden.account_shares.where(user: member).destroy_all
+      create_transaction(account: hidden, date: 3.years.ago.to_date)
+      create_transaction(account: own, date: 10.days.ago.to_date)
+
+      [ member, hidden, own ]
+    end
 end

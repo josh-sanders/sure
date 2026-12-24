@@ -77,22 +77,7 @@ class Period
       comparison_label: "vs. 10 years ago"
     },
     "all_time" => {
-      date_range: -> {
-        # Anchor to one month before the first real activity (a Transaction or
-        # Trade), not to the oldest entry of any kind -- a stray Valuation or
-        # opening balance dated far in the past would otherwise stretch every
-        # All chart into a long flat zero line (#4007). Only a family with no
-        # transactions or trades falls back to oldest_entry_date, i.e. the
-        # previous behaviour; a family that has activity never does, even when
-        # that activity is today.
-        family = Current.family
-        earliest_activity_date = family&.earliest_activity_date
-        start_date = earliest_activity_date ? earliest_activity_date - 1.month : family&.oldest_entry_date
-        # The guard is unchanged: a start of today or later is not a meaningful
-        # "All Time" range, so it degrades to the historical 5-year range.
-        start_date = 5.years.ago.to_date unless start_date && start_date < Date.current
-        [ start_date, Date.current ]
-      },
+      date_range: ->(user) { Period.all_time_range(user) },
       label_short: "All",
       label: "All Time",
       comparison_label: "vs. beginning"
@@ -104,14 +89,35 @@ class Period
       PERIODS.key?(key)
     end
 
-    def from_key(key)
+    # `user` sets whose history "all_time" spans; pass it where there is no
+    # Current.user, as in chat jobs.
+    def from_key(key, user: Current.user)
       unless PERIODS.key?(key)
         raise InvalidKeyError, "Invalid period key: #{key}"
       end
 
-      start_date, end_date = PERIODS[key].fetch(:date_range).call
+      date_range = PERIODS[key].fetch(:date_range)
+      start_date, end_date = key == "all_time" ? date_range.call(user) : date_range.call
 
       new(key: key, start_date: start_date, end_date: end_date)
+    end
+
+    # From one month before the first Transaction or Trade, not the oldest entry
+    # of any kind: a stray valuation or opening balance far in the past would
+    # stretch every chart into a long flat line (#4007). Without any activity,
+    # from the oldest entry. Only the accounts in the user's finances count, so
+    # the start date says nothing about accounts they can't see.
+    def all_time_range(user)
+      if user
+        accounts = BalanceSheet::HistoricalAccountScope.new(user.family, user: user).relation
+        first_activity_date = user.family.earliest_activity_date(accounts: accounts)
+        start_date = first_activity_date ? first_activity_date - 1.month : user.family.oldest_entry_date(accounts: accounts)
+      end
+
+      # A start of today or later is not a meaningful "All Time" range.
+      start_date = 5.years.ago.to_date unless start_date && start_date < Date.current
+
+      [ start_date, Date.current ]
     end
 
     def custom(start_date:, end_date:)
@@ -153,8 +159,8 @@ class Period
   end
 
   PERIODS.each do |key, period|
-    define_singleton_method(key) do
-      from_key(key)
+    define_singleton_method(key) do |**options|
+      from_key(key, **options)
     end
   end
 

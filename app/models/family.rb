@@ -698,17 +698,15 @@ class Family < ApplicationRecord
     end
   end
 
-  def oldest_entry_date
-    entries.order(:date).first&.date || Date.current
+  def oldest_entry_date(accounts: nil)
+    entries_in(accounts).order(:date).first&.date || Date.current
   end
 
   # Earliest Transaction/Trade entry date: the family's first real activity.
-  # Unlike oldest_entry_date (any entry type; kept as-is for budgets and the
-  # AI balance sheet), valuations and opening balances don't count here, so a
-  # single old valuation can't stretch All-range charts back for years (#4007).
-  # Returns nil when the family has no Transaction/Trade entries yet.
-  def earliest_activity_date
-    entries.where(entryable_type: %w[Transaction Trade]).minimum(:date)
+  # Unlike oldest_entry_date (any entry type), valuations and opening balances
+  # don't count here. Returns nil when there are no Transaction/Trade entries.
+  def earliest_activity_date(accounts: nil)
+    entries_in(accounts).where(entryable_type: %w[Transaction Trade]).minimum(:date)
   end
 
   # Used for invalidating family / balance sheet related aggregation queries
@@ -873,6 +871,10 @@ class Family < ApplicationRecord
   private_constant :INVALID_TIMEZONE_LOG_INTERVAL
 
   private
+    def entries_in(accounts)
+      accounts ? entries.where(account_id: accounts.select(:id)) : entries
+    end
+
     # One scan of the family's entries instead of two separate aggregates.
     def entries_count_and_max_updated_at
       entries.pick(Arel.sql("count(*)"), Arel.sql('max("entries"."updated_at")'))

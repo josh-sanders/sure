@@ -55,7 +55,10 @@ class Assistant::Function::GetBalanceSheet < Assistant::Function
   end
 
   def call(params = {})
-    period = resolve_period(params)
+    history_accounts = historical_accounts
+    oldest_date = oldest_entry_date(history_accounts)
+
+    period = resolve_period(params, oldest_date: oldest_date)
     return period if period.is_a?(Hash)
 
     interval = params["interval"].presence_in(INTERVALS) || "1 month"
@@ -64,12 +67,12 @@ class Assistant::Function::GetBalanceSheet < Assistant::Function
       return error("too_many_points", "That period and interval combination produces too many data points. Use a coarser interval or a shorter period.")
     end
 
-    accounts = period.start_date == Date.current ? [] : historical_accounts
+    accounts = period.start_date == Date.current ? [] : history_accounts
     accounts_by_classification = accounts.group_by(&:classification)
 
     {
       as_of_date: Date.current,
-      oldest_account_start_date: family.oldest_entry_date,
+      oldest_account_start_date: oldest_date,
       currency: family.currency,
       net_worth: {
         current: balance_sheet.net_worth_money.format,
@@ -102,16 +105,16 @@ class Assistant::Function::GetBalanceSheet < Assistant::Function
         .map(&:currency)
     end
 
-    def resolve_period(params)
+    def resolve_period(params, oldest_date:)
       if params["start_date"].present? && params["end_date"].present?
         Period.custom(
           start_date: Date.parse(params["start_date"]),
           end_date: Date.parse(params["end_date"])
         )
       elsif Period.valid_key?(params["period"].to_s)
-        Period.from_key(params["period"])
+        Period.from_key(params["period"], user: user)
       else
-        observation_start_date = [ 5.years.ago.to_date, family.oldest_entry_date ].max
+        observation_start_date = [ 5.years.ago.to_date, oldest_date ].max
         Period.custom(start_date: observation_start_date, end_date: Date.current)
       end
     rescue Date::Error
@@ -119,6 +122,12 @@ class Assistant::Function::GetBalanceSheet < Assistant::Function
     rescue ActiveModel::ValidationError
       # Period validates the range itself (e.g. start after end)
       error("invalid_date", "start_date must be on or before end_date.")
+    end
+
+    # Dates come only from the accounts the history draws, so they reveal nothing
+    # about accounts this member can't see. Today when those hold nothing yet.
+    def oldest_entry_date(accounts)
+      [ Entry.where(account_id: accounts.map(&:id)).minimum(:date), Date.current ].compact.min
     end
 
     def series_points(period, interval)
