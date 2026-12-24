@@ -26,7 +26,7 @@ class PaperlessLink < ApplicationRecord
 
   # Only the first job to send may do so, because Paperless would file the document twice.
   def claim_sending
-    claimed = self.class.pending.where(id:, submitted_at: nil).update_all(submitted_at: Time.current) == 1
+    claimed = self.class.pending.where(id:, submitted_at: nil).update_all(submitted_at: Time.current, updated_at: Time.current) == 1
     reload if claimed
     claimed
   end

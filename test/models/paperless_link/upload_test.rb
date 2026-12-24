@@ -115,6 +115,17 @@ class PaperlessLink::UploadTest < ActiveSupport::TestCase
     assert_equal [ "pending", "task-1" ], statement.paperless_link.reload.values_at(:status, :task_id)
   end
 
+  test "an upload that waited over an hour counts as uploading again once it's sent" do
+    statement = upload_statement
+    stub_upload
+
+    travel 61.minutes do
+      assert_not statement.paperless_link.reload.uploading?
+      advance(statement)
+      assert statement.paperless_link.reload.uploading?
+    end
+  end
+
   test "a late job can't undo a finished upload" do
     statement = submitted_statement
     late = PaperlessLink.find_by!(account_statement: statement)
